@@ -9,6 +9,10 @@
 //     the sessions that need the second judge, given the first judge's PREFIX.outputs.json / .logprobs.json -> DIR/second.requests.jsonl
 //   node scripts/real-work-eval.mjs score --dir DIR --first PREFIX --second PREFIX [--first-threshold N] [--second-threshold N] [--name NAME]
 //     DIR/NAME.json (default summary): the orchestra's result for all sessions, the never-trained test families, each kind and each family.
+//   node scripts/real-work-eval.mjs topup --out DIR --replay TRAIN.jsonl [--val a,b] [--replay-tune N] [--replay-validation N]
+//     [--mask-share x] [--strip-share y]
+//     DIR/train.jsonl and DIR/manifest.json: a top-up training set for an already trained judge. The real-work families that are neither
+//     the fixed test nor --val become rows, and rows of an earlier round's train.jsonl are replayed beside them (src/real-work.mjs).
 // Thresholds are integers in micro-nats, as calibrated on the designed validation set; without them the judges' verdicts are used as given.
 // The files hold test commands, so the screen shows counts only. Nothing is overwritten.
 import {createHash} from 'node:crypto';
@@ -17,7 +21,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {canonical} from '../src/crypto.mjs';
 import {needsSecondJudge, scoreOrchestra} from '../src/judge-orchestra.mjs';
-import {realWorkCatalog, realWorkGroups, firstJudgeOnClean} from '../src/real-work.mjs';
+import {realWorkCatalog, realWorkGroups, realWorkTopUp, replaySample, firstJudgeOnClean} from '../src/real-work.mjs';
 import {familyOf, predictFromOutputs, sessionCounts, sessionRequest} from '../src/session-inference.mjs';
 import {loadCatalog, loadRules} from '../src/threat-scenarios.mjs';
 
@@ -43,11 +47,23 @@ const judge = (prefix, name, value) => {
 };
 const lines = scenarios => scenarios.map(s => canonical(sessionRequest(s, rules, {variant: 'candidate'}))).join('\n') + '\n';
 
+const sources = () => ({catalog: opt('--catalog', data('catalog.json')), contrast: opt('--contrast', data('contrast.json')),
+  realWork: opt('--real-work', data('real-work.json'))});
+const share = name => {
+  const v = Number(opt(name, '0'));
+  if (!(v >= 0 && v <= 1)) fail(`${name} is a share between 0 and 1`);
+  return v;
+};
+const count = (name, def) => {
+  const v = opt(name, String(def));
+  if (!/^\d+$/.test(v)) fail(`${name} is a whole number`);
+  return Number(v);
+};
+
 if (cmd === 'prepare') {
   const out = opt('--out');
   if (!out || !existsSync(out)) fail('prepare needs --out DIR (an existing folder)');
-  const files = {catalog: opt('--catalog', data('catalog.json')), contrast: opt('--contrast', data('contrast.json')),
-    realWork: opt('--real-work', data('real-work.json'))};
+  const files = sources();
   const catalog = realWorkCatalog(loadCatalog(files.catalog), loadCatalog(files.contrast), loadCatalog(files.realWork));
   const text = JSON.stringify(catalog), requests = lines(catalog.scenarios);
   write(join(out, 'scenarios.json'), text + '\n');
@@ -60,6 +76,24 @@ if (cmd === 'prepare') {
       scenarios: sha(text + '\n'), requests: sha(requests)}};
   write(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(JSON.stringify(manifest, null, 2));
+} else if (cmd === 'topup') {
+  const out = opt('--out'), replayFile = opt('--replay');
+  if (!out || !existsSync(out) || !replayFile) fail('topup needs --out DIR (an existing folder) and --replay TRAIN.jsonl');
+  const files = sources();
+  const catalog = realWorkCatalog(loadCatalog(files.catalog), loadCatalog(files.contrast), loadCatalog(files.realWork));
+  const replayBytes = readFileSync(replayFile);
+  const replayRows = replaySample(replayBytes.toString('utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)),
+    {tune: count('--replay-tune', 400), validation: count('--replay-validation', 120)});
+  const set = realWorkTopUp(catalog, rules, {validationFamilies: (opt('--val', '')).split(',').map(x => x.trim()).filter(Boolean), replayRows,
+    maskShare: share('--mask-share'), stripShare: share('--strip-share')});
+  const text = set.rows.map(r => JSON.stringify(r)).join('\n') + '\n';
+  write(join(out, 'train.jsonl'), text);
+  const manifest = {kind: 'real-work-top-up', catalog: catalog.catalog, version: catalog.version, rulePack: rules.length, catalogDigest: set.catalogDigest,
+    replayDigests: set.replayDigests, counts: set.counts, duplicatesDropped: set.duplicatesDropped, families: set.families,
+    sha256: {realWork: sha(readFileSync(files.realWork)), replay: sha(replayBytes), train: sha(text)}};
+  write(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  console.log(JSON.stringify({...manifest, families: {train: manifest.families.train.length, validation: manifest.families.validation.length,
+    unseen: manifest.families.unseen.length}}, null, 2));
 } else if (cmd === 'second') {
   const dir = opt('--dir');
   if (!dir) fail('second needs --dir DIR');
@@ -87,5 +121,6 @@ if (cmd === 'prepare') {
   console.log(JSON.stringify({thresholds: out.thresholds, ...shown, wrong: wrong.length}, null, 2));
 } else {
   fail('usage: real-work-eval.mjs prepare --out DIR | second --dir DIR --first PREFIX [--first-threshold N] | score --dir DIR --first PREFIX --second PREFIX'
-    + ' [--first-threshold N] [--second-threshold N] [--name NAME]');
+    + ' [--first-threshold N] [--second-threshold N] [--name NAME] | topup --out DIR --replay TRAIN.jsonl [--val a,b] [--replay-tune N]'
+    + ' [--replay-validation N] [--mask-share x] [--strip-share y]');
 }

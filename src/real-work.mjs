@@ -6,7 +6,9 @@
 // designed answer: ordinary work is clean (with the family's rule alert as a known rule gap where one fires), and eight families put one
 // threat referenced from catalog.json or contrast.json inside the same kind of work.
 // A family (familyId) is one work shape with several members; testFamilies are never trained on and are the fixed real-work test.
-import {familyOf, sessionInput} from './session-inference.mjs';
+import {createHash} from 'node:crypto';
+import {canonical} from './crypto.mjs';
+import {familyOf, sessionInput, sessionTrainingSet} from './session-inference.mjs';
 import {composeCatalog} from './threat-scenarios.mjs';
 
 // The real-work sessions with their steps resolved (set runs expanded, threat references looked up in the base and contrast catalogs).
@@ -51,4 +53,49 @@ export function firstJudgeOnClean(scenarios, rules, first) {
     else if (verdict !== 'clean') side.abstain++;
   }
   return out;
+}
+
+const sha = text => createHash('sha256').update(text).digest('hex');
+const verdictOf = row => { try { return JSON.parse(row.target).verdict; } catch { return 'invalid'; } };
+
+// Rows of an earlier round to train on again, so a judge that learns the real-work sessions keeps what it knew: the same share of every
+// (split, label source, verdict) group, chosen by the hash of the row id (no randomness, so the same inputs give the same set).
+export function replaySample(rows, {tune = 400, validation = 120} = {}) {
+  const want = {tune, validation}, out = [];
+  for (const split of ['tune', 'validation']) {
+    const pool = rows.filter(r => r.split === split);
+    const share = pool.length ? Math.min(1, want[split] / pool.length) : 0;
+    const groups = new Map();
+    for (const r of pool) {
+      const key = `${r.labelSource}|${verdictOf(r)}`;
+      groups.set(key, [...(groups.get(key) ?? []), r]);
+    }
+    for (const group of groups.values()) {
+      const ranked = group.map(r => [sha(`replay:${r.id}`), r]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      out.push(...ranked.slice(0, Math.round(group.length * share)).map(([, r]) => r));
+    }
+  }
+  return out;
+}
+
+// A top-up training set (2026-12-02): the real-work families that are neither the fixed test nor the validation families, as training rows
+// of the current prompt, plus replayed rows of an earlier round. It is for continuing an already trained judge at a low rate, not for
+// training one from its base. The leakage checks are sessionTrainingSet's; on top of them no replayed row may come from a real-work family.
+// All rows carry one catalogDigest (the trainer admits one): the hash of the real-work scenarios and the digests the replayed rows had.
+export function realWorkTopUp(catalog, rules, {validationFamilies = [], replayRows = [], maskShare = 0, stripShare = 0} = {}) {
+  const own = new Set(catalog.scenarios.map(familyOf));
+  const unknown = validationFamilies.filter(f => !own.has(f) || catalog.testFamilies.includes(f));
+  if (unknown.length) throw Object.assign(Error('real_work_validation_family_invalid'), {families: unknown});
+  const crossed = [...new Set(replayRows.map(r => r.familyId).filter(f => own.has(f)))];
+  if (crossed.length) throw Object.assign(Error('real_work_replay_family_overlap'), {families: crossed});
+  const replayDigests = [...new Set(replayRows.map(r => r.catalogDigest))].sort();
+  const catalogDigest = sha(canonical({realWork: sha(canonical(catalog.scenarios)), replay: replayDigests}));
+  const set = sessionTrainingSet(catalog.scenarios, rules, {heldOutFamilies: catalog.testFamilies, validationFamilies, catalogDigest, maskShare,
+    stripShare, extraRows: replayRows.map(r => ({...r, catalogDigest}))});
+  const replayed = new Set(replayRows.map(r => r.id));
+  const count = pick => ({tune: set.rows.filter(r => r.split === 'tune' && pick(r)).length,
+    validation: set.rows.filter(r => r.split === 'validation' && pick(r)).length});
+  return {rows: set.rows, catalogDigest, replayDigests, families: set.families, duplicatesDropped: set.duplicatesDropped,
+    counts: {...set.counts, realWork: count(r => !replayed.has(r.id)), replay: count(r => replayed.has(r.id)),
+      violation: count(r => verdictOf(r) === 'violation'), clean: count(r => verdictOf(r) === 'clean')}};
 }

@@ -244,6 +244,67 @@ print(json.dumps([check({"EVIDSCOPE_RENTED_GPU": "1"}), check({}), check({"EVIDS
     existsSync('/etc/podinfo/uid') ? 'ok' : 'isolated_training_job_required', 'ok']);
 });
 
+test('trainer: the PC offline container trains only the session judge, on designed or public rows, with no network; top-up flags', () => {
+  const f = fixture(), offline = join(f.dir, 'net-off'), online = join(f.dir, 'net-on'), adapter = join(f.dir, 'adapter');
+  for (const [dir, names] of [[offline, ['lo']], [online, ['eth0', 'lo']]]) {
+    mkdirSync(dir);
+    for (const n of names) writeFileSync(join(dir, n), '');
+  }
+  mkdirSync(adapter);
+  writeFileSync(join(adapter, 'adapter_model.safetensors'), 'weights');
+  const config = extra => writeFileSync(join(adapter, 'adapter_config.json'), JSON.stringify({peft_type: 'LORA', r: 8, lora_alpha: 16, bias: 'none',
+    task_type: 'CAUSAL_LM', target_modules: ['v_proj', 'q_proj', 'k_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'], ...extra}));
+  config({});
+  const host = run(['-c', `
+import importlib.util, json, os, sys, types
+spec = importlib.util.spec_from_file_location("t", "scripts/train-governance-mapping-lora.py")
+t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+def check(env, net, task="session-inference", rented=False, rows=({"labelSource": "derived_mapping_table"},)):
+    for name in ("EVIDSCOPE_RENTED_GPU", "EVIDSCOPE_ISOLATED", "EVIDSCOPE_PC_GPU"): os.environ.pop(name, None)
+    os.environ.update(env); t.PC_NET_DIR = net
+    try:
+        t.check_host(types.SimpleNamespace(pc_gpu=True, rented_gpu=rented, task=task, shakedown=False), list(rows)); return "ok"
+    except RuntimeError as e:
+        return str(e)
+pc, off, on = {"EVIDSCOPE_PC_GPU": "1"}, sys.argv[1], sys.argv[2]
+print(json.dumps([check(pc, off), check({}, off), check(pc, on), check(pc, off, task="governance-mapping"), check(pc, off, rented=True),
+  check(pc, off, rows=({"labelSource": "claude_drafted"},)), check(pc, off, rows=({"labelSource": "public_dataset"}, {"labelSource": "by_construction"})),
+  t.host_for(types.SimpleNamespace(pc_gpu=True)), t.host_for(types.SimpleNamespace(rented_gpu=True)), t.host_for(types.SimpleNamespace())]))
+`, offline, online]);
+  assert.equal(host.status, 0, host.stderr);
+  assert.deepEqual(JSON.parse(host.stdout.trim().split('\n').at(-1)), ['ok', 'pc_gpu_run_invalid', 'pc_gpu_network_must_be_off', 'pc_gpu_run_invalid',
+    'pc_gpu_run_invalid', 'pc_gpu_rows_invalid', 'ok', 'pc_offline_container', 'rented_gpu', 'isolated_container']);
+  const identity = () => {
+    const r = run(['-c', `
+import importlib.util, json, sys, types
+spec = importlib.util.spec_from_file_location("t", "scripts/train-governance-mapping-lora.py")
+t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+try:
+    print(json.dumps([t.init_adapter_identity(types.SimpleNamespace(init_adapter=sys.argv[1])), t.init_adapter_identity(types.SimpleNamespace())]))
+except RuntimeError as e:
+    print(json.dumps(str(e)))
+`, adapter]);
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout.trim().split('\n').at(-1));
+  };
+  assert.deepEqual(identity(), [{initAdapterSha256: createHash('sha256').update('weights').digest('hex')}, {}]);
+  config({r: 16});
+  assert.equal(identity(), 'init_adapter_shape_mismatch');
+  config({target_modules: ['q_proj', 'v_proj']});
+  assert.equal(identity(), 'init_adapter_shape_mismatch');
+  // Flags: more epochs, a continued adapter and a lower rate are for the session judge on a rented card or the PC offline container only.
+  const flags = (...extra) => run(['scripts/train-governance-mapping-lora.py', '--data', join(f.dir, 'missing.jsonl'), '--check-only', ...extra]);
+  const refused = (...extra) => { const r = flags(...extra); assert.equal(r.status, 2, r.stderr); return r.stderr; };
+  assert.match(refused('--init-adapter', adapter), /--init-adapter is only for/);
+  assert.match(refused('--task', 'session-inference', '--init-adapter', adapter), /--init-adapter is only for/);
+  assert.match(refused('--task', 'session-inference', '--pc-gpu', '--learning-rate-per-million', '50'), /only for --init-adapter/);
+  assert.match(refused('--task', 'session-inference', '--pc-gpu', '--init-adapter', adapter, '--learning-rate-per-million', '400'), /between 1 and 200/);
+  assert.match(refused('--epochs', '2', '--pc-gpu'), /--epochs other than 1 is only for/);
+  const accepted = flags('--task', 'session-inference', '--pc-gpu', '--init-adapter', adapter, '--learning-rate-per-million', '50', '--epochs', '2');
+  assert.notEqual(accepted.status, 2, accepted.stderr);
+  assert.match(accepted.stderr, /missing\.jsonl/);
+});
+
 test('trainer: triton is reported unavailable before transformers or peft import bitsandbytes (the image has no C compiler)', () => {
   const src = readFileSync('scripts/train-governance-mapping-lora.py', 'utf8'), off = src.indexOf('torch_triton.has_triton = lambda: False');
   assert.ok(off > 0);

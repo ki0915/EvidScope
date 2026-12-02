@@ -6,7 +6,10 @@ runtime model, fdtn-ai/Foundation-Sec-1.1-8B-Instruct, so the adapter applies to
 with llama.cpp convert_lora_to_gguf.py. Merged weights are never written.
 --check-only and --token-check run without GPU libraries; training needs the isolated container (EVIDSCOPE_ISOLATED=1), or, for the
 session judge only, a rented GPU (--rented-gpu with EVIDSCOPE_RENTED_GPU=1, scripts/rented-gpu/): a machine that holds nothing but the
-designed scenarios and public benchmark rows, so the PC's container isolation is not what protects anything there.
+designed scenarios and public benchmark rows, so the PC's container isolation is not what protects anything there. The same task and
+rows may train on the owner's PC in a plain container with no network (--pc-gpu with EVIDSCOPE_PC_GPU=1, added 2026-12-02 for top-up
+rounds after the rental ended): the launcher mounts only the round's rows, the base model and these scripts. --init-adapter continues a
+trained session adapter (same LoRA shape) on a small set of new rows plus replayed old ones, at --learning-rate-per-million.
 --shakedown trains the same recipe on the derived rows only (`training-set --shakedown`) to measure VRAM and time before the human
 review is done. Its adapter goes to <output>/shakedown-adapter with status shakedown_not_promotable: verify_candidate refuses it,
 it is never promoted and its numbers are not a quality result.
@@ -262,7 +265,32 @@ def identity_for(args, root):
             "thermalHelperSha256": sha256_file(here.with_name("public-qa-thermal.py")),
             "image": os.environ.get("EVIDSCOPE_TRAINING_IMAGE", ""), "gpuMemoryFractionPercent": round(args.gpu_memory_fraction * 100),
             "runMode": "shakedown" if args.shakedown else "candidate", "computeDtype": getattr(args, "compute_dtype", "float16"),
-            "host": "rented_gpu" if getattr(args, "rented_gpu", False) else "isolated_container", **RECIPE}
+            "host": host_for(args), **init_adapter_identity(args), **RECIPE}
+
+
+def host_for(args):
+    if getattr(args, "rented_gpu", False):
+        return "rented_gpu"
+    return "pc_offline_container" if getattr(args, "pc_gpu", False) else "isolated_container"
+
+
+LORA_SHAPE = ("r", "lora_alpha", "target_modules", "bias", "task_type")
+
+
+def init_adapter_identity(args):
+    """{} for a run from the base; for a top-up run the hash of the adapter it continues, after checking it is a LoRA of RECIPE's shape
+    on the same base (a different rank or module list would silently train something else)."""
+    directory = getattr(args, "init_adapter", None)
+    if not directory:
+        return {}
+    root = Path(directory)
+    config = json.loads((root / "adapter_config.json").read_text(encoding="utf-8"))
+    expected = {"r": RECIPE["rank"], "lora_alpha": RECIPE["alpha"], "target_modules": sorted(RECIPE["targetModules"]), "bias": "none",
+                "task_type": "CAUSAL_LM"}
+    found = {key: sorted(config.get(key) or []) if key == "target_modules" else config.get(key) for key in LORA_SHAPE}
+    if config.get("peft_type") != "LORA" or found != expected:
+        raise RuntimeError("init_adapter_shape_mismatch")
+    return {"initAdapterSha256": sha256_file(root / "adapter_model.safetensors")}
 
 
 def check_output(args):
@@ -280,6 +308,9 @@ def check_output(args):
     return output
 
 
+PC_NET_DIR = "/sys/class/net"
+
+
 def check_host(args, rows):
     """The PC trains only inside its isolated container. A rented GPU trains only the session judge (a shakedown first), on rows whose labels
     are designed (derived_mapping_table), a public benchmark's own (public_dataset) or fixed by construction in sessions built from public
@@ -287,6 +318,16 @@ def check_host(args, rows):
     never become training rows."""
     if os.name != "posix":
         raise RuntimeError("isolated_training_job_required")
+    if getattr(args, "pc_gpu", False):
+        # The owner's PC outside the job cluster: the session judge only, the same row provenance as a rented card, and a container whose
+        # only network interface is loopback (docker run --network none), so nothing it reads can leave and nothing can be fetched.
+        if getattr(args, "rented_gpu", False) or os.environ.get("EVIDSCOPE_PC_GPU") != "1" or args.task != "session-inference":
+            raise RuntimeError("pc_gpu_run_invalid")
+        if sorted(os.listdir(PC_NET_DIR)) != ["lo"]:
+            raise RuntimeError("pc_gpu_network_must_be_off")
+        if any(row.get("labelSource") not in ("derived_mapping_table", "public_dataset", "by_construction") for row in rows):
+            raise RuntimeError("pc_gpu_rows_invalid")
+        return
     if not getattr(args, "rented_gpu", False):
         if os.environ.get("EVIDSCOPE_ISOLATED") != "1" or not Path("/etc/podinfo/uid").is_file():
             raise RuntimeError("isolated_training_job_required")
@@ -356,8 +397,13 @@ def train(args, rows):
                 parameter.data = parameter.data.to(dtype=torch.bfloat16)
     loaded = time.monotonic()
     torch.cuda.empty_cache()
-    model = get_peft_model(model, LoraConfig(r=RECIPE["rank"], lora_alpha=RECIPE["alpha"], lora_dropout=RECIPE["dropout"], target_modules=RECIPE["targetModules"],
-                                             bias="none", task_type="CAUSAL_LM"))
+    if args.init_adapter:
+        # A top-up run: the trained adapter's weights, trainable again. Its shape was checked against RECIPE in identity_for.
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.init_adapter, is_trainable=True)
+    else:
+        model = get_peft_model(model, LoraConfig(r=RECIPE["rank"], lora_alpha=RECIPE["alpha"], lora_dropout=RECIPE["dropout"],
+                                                 target_modules=RECIPE["targetModules"], bias="none", task_type="CAUSAL_LM"))
     model.config.use_cache = False
     signal.signal(signal.SIGTERM, lambda *_: stop.update(requested=True))
     signal.signal(signal.SIGINT, lambda *_: stop.update(requested=True))
@@ -453,14 +499,25 @@ def main(argv=None):
     parser.add_argument("--thermal-max-wait-seconds", type=float, default=THERMAL_PACING["maxWaitSeconds"])
     parser.add_argument("--compute-dtype", default="float16", choices=("float16", "bfloat16"))
     parser.add_argument("--rented-gpu", action="store_true")
+    parser.add_argument("--pc-gpu", action="store_true")
+    parser.add_argument("--init-adapter")
+    parser.add_argument("--learning-rate-per-million", type=int, default=RECIPE["learningRatePerMillion"])
     parser.add_argument("--epochs", type=int, default=RECIPE["epochs"])
     args = parser.parse_args(argv)
     # More passes are for the session judge on a rented card only; the governance-mapping recipe stays one epoch. The value lands in the
     # identity through RECIPE.
+    session_host = args.task == "session-inference" and (args.rented_gpu or args.pc_gpu)
     if args.epochs != RECIPE["epochs"]:
-        if args.task != "session-inference" or not args.rented_gpu or not 1 <= args.epochs <= 4:
-            parser.error("--epochs other than %d is only for --task session-inference --rented-gpu, between 1 and 4" % RECIPE["epochs"])
+        if not session_host or not 1 <= args.epochs <= 4:
+            parser.error("--epochs other than %d is only for --task session-inference on --rented-gpu or --pc-gpu, between 1 and 4" % RECIPE["epochs"])
         RECIPE["epochs"] = args.epochs
+    # A top-up run continues a trained session adapter, at a lower rate than a run from the base. Both land in the identity.
+    if args.init_adapter and not session_host:
+        parser.error("--init-adapter is only for --task session-inference on --rented-gpu or --pc-gpu")
+    if args.learning_rate_per_million != RECIPE["learningRatePerMillion"]:
+        if not args.init_adapter or not 1 <= args.learning_rate_per_million <= RECIPE["learningRatePerMillion"]:
+            parser.error("--learning-rate-per-million is only for --init-adapter, between 1 and %d" % RECIPE["learningRatePerMillion"])
+        RECIPE["learningRatePerMillion"] = args.learning_rate_per_million
     if args.task != "session-inference" and args.base_repository != BASE_REPOSITORY:
         parser.error("--base-repository other than %s is only for --task session-inference" % BASE_REPOSITORY)
     if not 0 <= args.pause_ratio <= 4:

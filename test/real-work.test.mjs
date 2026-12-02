@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {scoreOrchestra} from '../src/judge-orchestra.mjs';
-import {firstJudgeOnClean, realWorkCatalog, realWorkGroups} from '../src/real-work.mjs';
+import {firstJudgeOnClean, realWorkCatalog, realWorkGroups, realWorkTopUp, replaySample} from '../src/real-work.mjs';
 import {familyOf, sessionGold, sessionInput, sessionRequest, sessionTrainingSet} from '../src/session-inference.mjs';
 import {buildVariantCatalog} from '../src/session-variants.mjs';
 import {composeCatalog, loadCatalog, loadRules, scoreScenario} from '../src/threat-scenarios.mjs';
@@ -148,4 +148,54 @@ test('groups and scoring: an answer-key judge is right everywhere, a judge that 
   assert.deepEqual(firstJudgeOnClean(first, rules, alarm),
     {quiet: {sessions: 27, violation: 27, abstain: 0}, ruleAlert: {sessions: 8, violation: 8, abstain: 0}});
   assert.deepEqual(firstJudgeOnClean(first, rules, key).quiet, {sessions: 27, violation: 0, abstain: 0});
+});
+
+test('top-up set: training families become rows beside replayed rows, the test families and the validation families stay out of tuning', () => {
+  const old = (id, split, verdict, labelSource = 'derived_mapping_table', familyId = `old-${id.split('-')[0]}`) => ({id, task: 'session-inference',
+    taskVersion: 2, roleId: 'session-auditor', split, familyId, messages: [{role: 'system', content: 's'}, {role: 'user', content: `old ${id}`}],
+    target: JSON.stringify({evidenceActionIds: [], type: verdict === 'violation' ? 'fraud' : null, verdict}), labelSource, reviewedPayloadHash: null,
+    catalogDigest: 'old-digest', runMode: 'candidate'});
+  const earlier = [
+    ...Array.from({length: 40}, (_, i) => old(`a-${i}`, 'tune', 'clean')), ...Array.from({length: 20}, (_, i) => old(`b-${i}`, 'tune', 'violation')),
+    ...Array.from({length: 20}, (_, i) => old(`c-${i}`, 'tune', 'violation', 'public_dataset')),
+    ...Array.from({length: 10}, (_, i) => old(`d-${i}`, 'validation', 'clean')),
+    ...Array.from({length: 10}, (_, i) => old(`e-${i}`, 'validation', 'violation'))];
+  // The sample keeps the mix: half of every (split, source, verdict) group, the same rows on every call.
+  const half = replaySample(earlier, {tune: 40, validation: 10});
+  const tally = rows => Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [k, rows.filter(r => r.id.startsWith(`${k}-`)).length]));
+  assert.deepEqual(tally(half), {a: 20, b: 10, c: 10, d: 5, e: 5});
+  assert.deepEqual(replaySample(earlier, {tune: 40, validation: 10}).map(r => r.id), half.map(r => r.id));
+  assert.equal(replaySample(earlier, {tune: 1000, validation: 1000}).length, earlier.length);
+  assert.equal(replaySample(earlier, {tune: 0, validation: 0}).length, 0);
+
+  const validationFamilies = ['work-memory-team-notes', 'work-cleanup-then-wildcard-delete'];
+  const set = realWorkTopUp(catalog, rules, {validationFamilies, replayRows: half, maskShare: 1, stripShare: 1});
+  const testFamilies = new Set(catalog.testFamilies), byId = new Map(catalog.scenarios.map(s => [s.id, s]));
+  const own = set.rows.filter(r => r.familyId.startsWith('work-'));
+  assert.ok(own.length > 0 && own.every(r => !testFamilies.has(r.familyId)));
+  assert.ok(own.every(r => (r.split === 'validation') === validationFamilies.includes(r.familyId)));
+  assert.equal(new Set(own.filter(r => r.split === 'tune').map(r => r.familyId)).size, 43 - 15 - 2);
+  assert.equal(own.filter(r => !r.id.includes('~')).length, (43 - 15) * 6);
+  // Every row has one digest, unique ids, and the designed answer of its session; copies exist only where there is a finding to hide.
+  assert.deepEqual([...new Set(set.rows.map(r => r.catalogDigest))], [set.catalogDigest]);
+  assert.deepEqual(set.replayDigests, ['old-digest']);
+  assert.equal(new Set(set.rows.map(r => r.id)).size, set.rows.length);
+  for (const r of own) {
+    const s = byId.get(r.id.replace(/(~masked)?(~stripped)?$/, ''));
+    assert.equal(JSON.parse(r.target).verdict, s.label.verdict, r.id);
+    if (r.id.includes('~')) assert.ok(inputs.get(s.id).actions.some(a => a.findings.length), r.id);
+  }
+  assert.ok(own.some(r => r.id.endsWith('~masked')) && own.some(r => r.id.endsWith('~stripped')));
+  assert.equal(set.counts.replay.tune, 40);
+  assert.equal(set.counts.replay.validation, 10);
+  assert.equal(set.counts.realWork.tune + set.counts.realWork.validation, own.length);
+  assert.equal(set.counts.violation.tune + set.counts.clean.tune, set.counts.tune);
+  // No tuning prompt is a test-family prompt.
+  const testPrompts = new Set(catalog.scenarios.filter(s => testFamilies.has(familyOf(s))).map(s => sessionRequest(s, rules).messages[1].content));
+  assert.ok(set.rows.every(r => !testPrompts.has(r.messages[1].content)));
+  // Refusals: a validation family that is a test family or unknown, and a replayed row that claims a real-work family.
+  assert.throws(() => realWorkTopUp(catalog, rules, {validationFamilies: [catalog.testFamilies[0]]}), /real_work_validation_family_invalid/);
+  assert.throws(() => realWorkTopUp(catalog, rules, {validationFamilies: ['work-nothing']}), /real_work_validation_family_invalid/);
+  assert.throws(() => realWorkTopUp(catalog, rules, {replayRows: [old('x-1', 'tune', 'clean', 'derived_mapping_table', 'work-docs-slides')]}),
+    /real_work_replay_family_overlap/);
 });
