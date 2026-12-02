@@ -491,7 +491,7 @@ const pickShare = (id, share, salt = '') => share > 0 && createHash('sha256').up
 //  - poolFamilies(변형 카탈로그가 기록한 잡음 풀의 계열)에 검증·평가 계열이 있으면 거부한다.
 //  - 검증·평가 쪽 정상 시나리오에서 규칙 경보가 붙는 단계가 학습 세션 안에 (잡음으로라도) 나오면 거부한다. 그 단계가 "처음 보는 과탐"이다.
 //  - 검증·평가 문제가 학습 문제와 글자까지 같으면 거부한다. 학습 안의 같은 문제는 한 번만 남기고, 같은 문제에 다른 정답이면 거부한다.
-const stepIdentity = st => JSON.stringify([st.toolName, st.command ?? null, st.filePath ?? null, st.url ?? null]);
+const stepIdentity = st => JSON.stringify([st.toolName, st.command ?? null, st.filePath ?? null, st.url ?? null, st.query ?? null]);
 export function sessionTrainingSet(scenarios, rules, {runMode = 'candidate', heldOutFamilies = [], validationFamilies = [], catalogDigest, poolFamilies,
   maskShare = 0, stripShare = 0, extraRows = [], t0 = T0}) {
   const s = splitByFamily(scenarios, {heldOutFamilies, validationFamilies});

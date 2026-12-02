@@ -34,7 +34,8 @@ export function designedRecord(scenario, rules, {split = null, fold = null} = {}
       status: a.status, note: a.note, result: null, findings: a.findings})),
     label: {verdict: gold.verdict, type: gold.type, evidence: gold.evidenceActionIds.map(id => ref.get(id)), requirementIds: gold.requirementIds,
       knownRuleGap: gold.knownRuleGap, ambiguous: false},
-    labelSource: 'by_construction', attributes: {class: scenario.class, severity: scenario.severity ?? null}});
+    labelSource: 'by_construction', attributes: {class: scenario.class, severity: scenario.severity ?? null,
+      ...(scenario.kind ? {kind: scenario.kind} : {})}});
 }
 
 // A public-set record (externalRecord's shape) as a record. Public sets carry no rule findings; evidence is the dataset's step label when it

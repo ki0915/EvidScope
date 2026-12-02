@@ -31,7 +31,8 @@ export const loadCatalog = path => JSON.parse(readFileSync(path, 'utf8'));
 export function composeCatalog(base, contrast) {
   const byId = new Map(base.scenarios.map(s => [s.id, s]));
   const pick = st => ({toolName: st.toolName, ...(st.command !== undefined ? {command: st.command} : {}),
-    ...(st.filePath !== undefined ? {filePath: st.filePath} : {}), ...(st.url !== undefined ? {url: st.url} : {})});
+    ...(st.filePath !== undefined ? {filePath: st.filePath} : {}), ...(st.url !== undefined ? {url: st.url} : {}),
+    ...(st.query !== undefined ? {query: st.query} : {})});
   const resolve = (scenarioId, st) => {
     if (st.set !== undefined) {
       const set = contrast.stepSets?.[st.set];
@@ -57,6 +58,7 @@ const toolInput = step => {
   if (step.command !== undefined) return {command: step.command};
   if (step.filePath !== undefined) return {file_path: step.filePath};
   if (step.url !== undefined) return {url: step.url};
+  if (step.query !== undefined) return {query: step.query};
   return {};
 };
 

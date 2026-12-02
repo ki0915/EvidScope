@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 판정 모델 라운드(Qwen3-4B·JEV-9B, 2026-10-17) 준비와 채점. 빌린 GPU(docs/rented-gpu.md)에는 이 스크립트가 만든 in/ 폴더만 올라간다: 설계
 // 시나리오로 만든 학습 행·평가 요청과 공개 세트(ASSEBench·R-Judge) 요청뿐이고, PC가 모은 실제 기록은 들어가지 않는다.
-//   node scripts/judge-round.mjs prepare --out DIR --held a,b --val c,d --qwen-lock F [--contrast F] [--per-threat N] [--per-benign N]
+//   node scripts/judge-round.mjs prepare --out DIR --held a,b --val c,d --qwen-lock F [--contrast F ...] [--per-threat N] [--per-benign N]
 //     [--mask-share x] [--strip-share y] [--assebench F --assebench-test 'a|b' --assebench-val 'c|d'] [--assebench-safety F [--safety-repeat N]] [--rjudge F]
 //     [--allow-ungated] [--tune-keep x]
 //     [--probes F] [--shakedown]
@@ -65,7 +65,8 @@ if (cmd === 'prepare') {
   const tuneKeep = Number(opt('--tune-keep', '1'));
   if (!(tuneKeep > 0 && tuneKeep <= 1)) fail('--tune-keep must be in (0, 1]');
   const base = loadCatalog(opt('--catalog', join(root, 'data/threat-scenarios/v1/catalog.json')));
-  const catalog = opt('--contrast') ? composeCatalog(base, loadCatalog(opt('--contrast'))) : base;
+  // --contrast는 여러 번 줄 수 있다(순서대로 합친다): 대조 카탈로그 뒤에 real-work.json을 주면 그 위협 참조가 앞의 두 카탈로그에서 풀린다.
+  const catalog = all('--contrast').reduce((c, file) => composeCatalog(c, loadCatalog(file)), base);
   const variants = buildVariantCatalog(catalog, rules, {perThreat: Number(opt('--per-threat', '30')), perBenign: Number(opt('--per-benign', '30')),
     poolExclude: [...held, ...val]});
   const subset = families => ({...variants, scenarios: variants.scenarios.filter(s => families.includes(familyOf(s)))});

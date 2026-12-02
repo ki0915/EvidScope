@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The audit dataset builder (src/audit-dataset.mjs): one records file any model can be trained or tested from.
-//   node scripts/audit-dataset.mjs build --out DIR [--fold r7 | --held a,b --val c,d] [--per-threat 30] [--per-benign 30]
+//   node scripts/audit-dataset.mjs build --out DIR [--fold r7 | --held a,b --val c,d] [--per-threat 30] [--per-benign 30] [--with FILE ...]
 //     [--public set[:part]=FILE ...] [--public-test 'set:family|...'] [--public-val 'set:family|...'] [--test-sets a,b] [--rjudge FILE]
 //   node scripts/audit-dataset.mjs export --in DIR --format chat|classification|pairs --split train|validation|test --out FILE
 //     [--mask-share 0.3] [--strip-share 0.3]
@@ -46,8 +46,9 @@ if (cmd === 'build') {
   const fold = opt('--fold');
   if (fold && !splits[fold]) fail('unknown fold ' + fold);
   const held = fold ? splits[fold].held : list(opt('--held')), val = fold ? splits[fold].val : list(opt('--val'));
-  const catalog = composeCatalog(loadCatalog(join(root, 'data/threat-scenarios/v1/catalog.json')),
-    loadCatalog(join(root, 'data/threat-scenarios/v1/contrast.json')));
+  // --with FILE (repeatable): more scenario catalogs composed after contrast.json, such as data/threat-scenarios/v1/real-work.json.
+  const catalog = all('--with').reduce((c, file) => composeCatalog(c, loadCatalog(file)),
+    composeCatalog(loadCatalog(join(root, 'data/threat-scenarios/v1/catalog.json')), loadCatalog(join(root, 'data/threat-scenarios/v1/contrast.json'))));
   const variants = buildVariantCatalog(catalog, rules, {perThreat: Number(opt('--per-threat', '30')), perBenign: Number(opt('--per-benign', '30')),
     poolExclude: [...held, ...val]});
   const foldName = fold ?? (held.length || val.length ? 'custom' : null);
