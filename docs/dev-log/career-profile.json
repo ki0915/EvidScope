@@ -111,7 +111,7 @@
     {
       "key": "judge-models",
       "name": "판정 모델과 학습",
-      "entries": 33,
+      "entries": 34,
       "from": "2026-09-08",
       "to": "2026-12-03",
       "record": "docs/dev-log/03-judge-models.md"
@@ -126,7 +126,7 @@
     }
   ],
   "status_counts": {
-    "done": 74,
+    "done": 75,
     "in_progress": 3,
     "planned": 0,
     "invalidated": 1,
@@ -136,7 +136,7 @@
     {
       "key": "ml_evaluation",
       "name": "모델 평가·게이트",
-      "count": 30,
+      "count": 31,
       "entries": [
         "EL-03",
         "AM-10",
@@ -167,13 +167,14 @@
         "JM-31",
         "JM-32",
         "JM-33",
+        "JM-34",
         "UX-07"
       ]
     },
     {
       "key": "decision_making",
       "name": "의사결정·우선순위",
-      "count": 27,
+      "count": 28,
       "entries": [
         "EL-02",
         "EL-06",
@@ -201,7 +202,74 @@
         "JM-31",
         "JM-32",
         "JM-33",
+        "JM-34",
         "UX-12"
+      ]
+    },
+    {
+      "key": "data_quality",
+      "name": "데이터 품질·누수 방지",
+      "count": 26,
+      "entries": [
+        "AM-08",
+        "AM-09",
+        "AM-10",
+        "JM-03",
+        "JM-04",
+        "JM-05",
+        "JM-06",
+        "JM-07",
+        "JM-10",
+        "JM-12",
+        "JM-13",
+        "JM-17",
+        "JM-18",
+        "JM-21",
+        "JM-22",
+        "JM-24",
+        "JM-25",
+        "JM-26",
+        "JM-27",
+        "JM-31",
+        "JM-32",
+        "JM-33",
+        "JM-34",
+        "UX-07",
+        "UX-08",
+        "UX-11"
+      ]
+    },
+    {
+      "key": "qa_testing",
+      "name": "테스트·QA",
+      "count": 26,
+      "entries": [
+        "EL-04",
+        "EL-05",
+        "EL-06",
+        "EL-07",
+        "EL-10",
+        "EL-11",
+        "EL-12",
+        "EL-13",
+        "EL-14",
+        "EL-17",
+        "EL-18",
+        "EL-22",
+        "AM-05",
+        "AM-06",
+        "AM-08",
+        "AM-13",
+        "AM-14",
+        "AM-15",
+        "JM-05",
+        "JM-09",
+        "JM-19",
+        "JM-23",
+        "JM-34",
+        "UX-01",
+        "UX-10",
+        "UX-11"
       ]
     },
     {
@@ -238,67 +306,34 @@
       ]
     },
     {
-      "key": "data_quality",
-      "name": "데이터 품질·누수 방지",
-      "count": 25,
+      "key": "dataset_design",
+      "name": "데이터셋·답안지 설계",
+      "count": 24,
       "entries": [
-        "AM-08",
-        "AM-09",
         "AM-10",
+        "AM-12",
         "JM-03",
         "JM-04",
         "JM-05",
         "JM-06",
-        "JM-07",
+        "JM-09",
         "JM-10",
-        "JM-12",
+        "JM-11",
         "JM-13",
+        "JM-15",
         "JM-17",
         "JM-18",
+        "JM-20",
         "JM-21",
         "JM-22",
         "JM-24",
-        "JM-25",
-        "JM-26",
         "JM-27",
-        "JM-31",
+        "JM-28",
+        "JM-29",
         "JM-32",
         "JM-33",
-        "UX-07",
-        "UX-08",
-        "UX-11"
-      ]
-    },
-    {
-      "key": "qa_testing",
-      "name": "테스트·QA",
-      "count": 25,
-      "entries": [
-        "EL-04",
-        "EL-05",
-        "EL-06",
-        "EL-07",
-        "EL-10",
-        "EL-11",
-        "EL-12",
-        "EL-13",
-        "EL-14",
-        "EL-17",
-        "EL-18",
-        "EL-22",
-        "AM-05",
-        "AM-06",
-        "AM-08",
-        "AM-13",
-        "AM-14",
-        "AM-15",
-        "JM-05",
-        "JM-09",
-        "JM-19",
-        "JM-23",
-        "UX-01",
-        "UX-10",
-        "UX-11"
+        "JM-34",
+        "UX-07"
       ]
     },
     {
@@ -333,39 +368,9 @@
       ]
     },
     {
-      "key": "dataset_design",
-      "name": "데이터셋·답안지 설계",
-      "count": 23,
-      "entries": [
-        "AM-10",
-        "AM-12",
-        "JM-03",
-        "JM-04",
-        "JM-05",
-        "JM-06",
-        "JM-09",
-        "JM-10",
-        "JM-11",
-        "JM-13",
-        "JM-15",
-        "JM-17",
-        "JM-18",
-        "JM-20",
-        "JM-21",
-        "JM-22",
-        "JM-24",
-        "JM-27",
-        "JM-28",
-        "JM-29",
-        "JM-32",
-        "JM-33",
-        "UX-07"
-      ]
-    },
-    {
       "key": "documentation",
       "name": "문서화·투명한 보고",
-      "count": 22,
+      "count": 23,
       "entries": [
         "EL-01",
         "EL-03",
@@ -387,8 +392,35 @@
         "JM-14",
         "JM-17",
         "JM-33",
+        "JM-34",
         "UX-01",
         "UX-02"
+      ]
+    },
+    {
+      "key": "detection_engineering",
+      "name": "탐지 엔지니어링",
+      "count": 19,
+      "entries": [
+        "EL-11",
+        "EL-22",
+        "AM-02",
+        "AM-04",
+        "AM-05",
+        "AM-06",
+        "AM-08",
+        "AM-10",
+        "AM-12",
+        "AM-13",
+        "AM-15",
+        "JM-09",
+        "JM-10",
+        "JM-12",
+        "JM-13",
+        "JM-30",
+        "JM-31",
+        "JM-32",
+        "JM-34"
       ]
     },
     {
@@ -417,28 +449,26 @@
       ]
     },
     {
-      "key": "detection_engineering",
-      "name": "탐지 엔지니어링",
-      "count": 18,
+      "key": "compliance",
+      "name": "규제·컴플라이언스",
+      "count": 16,
       "entries": [
-        "EL-11",
-        "EL-22",
-        "AM-02",
-        "AM-04",
+        "EL-04",
+        "EL-14",
+        "EL-15",
+        "EL-20",
+        "AM-03",
         "AM-05",
-        "AM-06",
-        "AM-08",
-        "AM-10",
+        "AM-07",
         "AM-12",
-        "AM-13",
-        "AM-15",
-        "JM-09",
-        "JM-10",
-        "JM-12",
-        "JM-13",
-        "JM-30",
-        "JM-31",
-        "JM-32"
+        "JM-02",
+        "JM-04",
+        "JM-06",
+        "JM-14",
+        "JM-34",
+        "UX-06",
+        "UX-08",
+        "UX-09"
       ]
     },
     {
@@ -556,28 +586,6 @@
       ]
     },
     {
-      "key": "compliance",
-      "name": "규제·컴플라이언스",
-      "count": 15,
-      "entries": [
-        "EL-04",
-        "EL-14",
-        "EL-15",
-        "EL-20",
-        "AM-03",
-        "AM-05",
-        "AM-07",
-        "AM-12",
-        "JM-02",
-        "JM-04",
-        "JM-06",
-        "JM-14",
-        "UX-06",
-        "UX-08",
-        "UX-09"
-      ]
-    },
-    {
       "key": "ml_training",
       "name": "모델 학습(QLoRA)",
       "count": 15,
@@ -684,6 +692,25 @@
       ]
     },
     {
+      "key": "llm_security",
+      "name": "LLM 보안",
+      "count": 12,
+      "entries": [
+        "EL-02",
+        "EL-22",
+        "AM-11",
+        "AM-12",
+        "JM-01",
+        "JM-12",
+        "JM-15",
+        "JM-22",
+        "JM-26",
+        "JM-27",
+        "JM-34",
+        "UX-03"
+      ]
+    },
+    {
       "key": "threat_modeling",
       "name": "위협 모델링",
       "count": 12,
@@ -700,24 +727,6 @@
         "AM-12",
         "JM-09",
         "JM-22"
-      ]
-    },
-    {
-      "key": "llm_security",
-      "name": "LLM 보안",
-      "count": 11,
-      "entries": [
-        "EL-02",
-        "EL-22",
-        "AM-11",
-        "AM-12",
-        "JM-01",
-        "JM-12",
-        "JM-15",
-        "JM-22",
-        "JM-26",
-        "JM-27",
-        "UX-03"
       ]
     },
     {
@@ -857,7 +866,7 @@
   "tech": [
     {
       "name": "Node.js",
-      "count": 41,
+      "count": 42,
       "entries": [
         "EL-02",
         "EL-04",
@@ -899,12 +908,13 @@
         "JM-31",
         "JM-32",
         "JM-33",
+        "JM-34",
         "UX-06"
       ]
     },
     {
       "name": "JEV-9B",
-      "count": 17,
+      "count": 18,
       "entries": [
         "JM-17",
         "JM-18",
@@ -922,12 +932,13 @@
         "JM-30",
         "JM-31",
         "JM-32",
-        "JM-33"
+        "JM-33",
+        "JM-34"
       ]
     },
     {
       "name": "Qwen3-4B-Instruct-2507",
-      "count": 16,
+      "count": 17,
       "entries": [
         "JM-15",
         "JM-17",
@@ -944,12 +955,13 @@
         "JM-30",
         "JM-31",
         "JM-32",
-        "JM-33"
+        "JM-33",
+        "JM-34"
       ]
     },
     {
       "name": "Docker",
-      "count": 12,
+      "count": 13,
       "entries": [
         "EL-01",
         "EL-05",
@@ -962,7 +974,8 @@
         "JM-30",
         "JM-31",
         "JM-32",
-        "JM-33"
+        "JM-33",
+        "JM-34"
       ]
     },
     {
@@ -1060,6 +1073,18 @@
       ]
     },
     {
+      "name": "SHA-256",
+      "count": 6,
+      "entries": [
+        "EL-12",
+        "EL-14",
+        "EL-20",
+        "AM-12",
+        "JM-01",
+        "JM-34"
+      ]
+    },
+    {
       "name": "SQLite",
       "count": 6,
       "entries": [
@@ -1116,14 +1141,14 @@
       ]
     },
     {
-      "name": "SHA-256",
+      "name": "RTX 3080",
       "count": 5,
       "entries": [
-        "EL-12",
-        "EL-14",
-        "EL-20",
-        "AM-12",
-        "JM-01"
+        "JM-30",
+        "JM-31",
+        "JM-32",
+        "JM-33",
+        "JM-34"
       ]
     },
     {
@@ -1205,16 +1230,6 @@
         "JM-14",
         "JM-16",
         "JM-17"
-      ]
-    },
-    {
-      "name": "RTX 3080",
-      "count": 4,
-      "entries": [
-        "JM-30",
-        "JM-31",
-        "JM-32",
-        "JM-33"
       ]
     },
     {
@@ -1336,6 +1351,14 @@
       ]
     },
     {
+      "name": "GitHub Actions",
+      "count": 2,
+      "entries": [
+        "EL-06",
+        "JM-34"
+      ]
+    },
+    {
       "name": "HMAC",
       "count": 2,
       "entries": [
@@ -1405,6 +1428,14 @@
       "entries": [
         "EL-11",
         "AM-07"
+      ]
+    },
+    {
+      "name": "node:test",
+      "count": 2,
+      "entries": [
+        "EL-06",
+        "JM-34"
       ]
     },
     {
@@ -1903,13 +1934,6 @@
       ]
     },
     {
-      "name": "GitHub Actions",
-      "count": 1,
-      "entries": [
-        "EL-06"
-      ]
-    },
-    {
       "name": "Go(torchwood, golang.org/x/mod/sumdb/note)",
       "count": 1,
       "entries": [
@@ -2292,13 +2316,6 @@
       "count": 1,
       "entries": [
         "EL-01"
-      ]
-    },
-    {
-      "name": "node:test",
-      "count": 1,
-      "entries": [
-        "EL-06"
       ]
     },
     {
@@ -3862,6 +3879,18 @@
       ],
       "en": [
         "Built a 40-minute top-up procedure for a deployed judge model on a single consumer GPU and evaluated two rounds against a gate fixed in advance (held-out tests, external tests, real alerts worth a look kept); rejected both despite a 95% drop in false alarms, tracing the cause to one train/test overlap and to benign examples trained without look-alike threat pairs."
+      ]
+    },
+    {
+      "id": "JM-34",
+      "date": "2026-12-03",
+      "title": "볼 만한 경보가 모델의 기분에 달려 있지 않게: 보안 점검 도구 규칙(규칙 팩 v6)과 대응표 v6, 겉모습이 같은 위협 짝을 더한 세트 v3·v4, 모델만의 의심을 합치는 선택지",
+      "title_en": "Keeping alerts worth a look independent of a judge's mood: a rule for penetration-testing tooling (rule pack v6) with mapping v6, real-work set v3 and v4 with look-alike threat pairs, and an option for combining model-only findings",
+      "ko": [
+        "판정 모델 재학습에서 사라지던 볼 만한 경보를 규칙으로 옮겨 모델과 무관하게 남게 했다: 보안 점검 도구 규칙 1개로 실제 기록의 해당 구간 12개를 모두 짚었고(검사한 15개 중 오탐 2개), 규칙 추가에 맞춰 서명된 규제 대응표를 새 버전으로 발행했다."
+      ],
+      "en": [
+        "Moved alerts worth a look that a retrained judge model kept losing into a rule so they no longer depend on the model: one tooling rule names all 12 such windows in real records (2 false alarms among 15 inspected), shipped with a new signed version of the clause mapping table."
       ]
     },
     {
@@ -7503,6 +7532,105 @@
       "source": "작업 메모"
     },
     {
+      "id": "JM-34",
+      "name": "위험 규칙 수",
+      "before": "82 (규칙 팩 v5)",
+      "after": "83 (규칙 팩 v6)",
+      "unit": "개",
+      "scope": "data/risk-rules/ai-agent-baseline.json",
+      "source": "저장소"
+    },
+    {
+      "id": "JM-34",
+      "name": "볼 만한 보안 점검 도구 구간 중 규칙이 짚는 것",
+      "before": "0/12",
+      "after": "12/12",
+      "unit": "구간",
+      "scope": "PC 실제 기록 1,674구간을 규칙 팩 v6으로 다시 만든 것. 볼 만함 분류는 JM-31에서 AI 에이전트가 한 것",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "새 규칙이 걸린 실제 구간",
+      "before": "0",
+      "after": "27구간(7세션). 볼 만함 13, 오탐 2, 검사한 적 없음 12",
+      "unit": "구간",
+      "scope": "같은 1,674구간. 27개 중 14개는 이전에 규칙 경보가 하나도 없던 구간",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "새 규칙 경보 중 판정자가 낮출 수 없는 것",
+      "before": "해당 없음",
+      "after": "24/27 (나머지 3개는 읽기·검색·웹 조회에서만 걸림)",
+      "unit": "구간",
+      "scope": "같은 27구간",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "규칙 경보가 하나라도 있는 실제 구간",
+      "before": "126",
+      "after": "140",
+      "unit": "구간",
+      "scope": "1,674구간",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "평범한 작업 세트 크기",
+      "before": "v2: 52계열 312세션",
+      "after": "v3·v4: 57계열 342세션 (정상 246, 위협 96). 시험 전용 21계열(정상 84, 위협 42)",
+      "unit": "세션",
+      "scope": "data/threat-scenarios/v1/real-work.json",
+      "source": "저장소"
+    },
+    {
+      "id": "JM-34",
+      "name": "규칙이 짚지 않는 위협 세션",
+      "before": "v3: 24 (4계열)",
+      "after": "v4: 18 (3계열)",
+      "unit": "세션",
+      "scope": "평범한 작업 세트의 위협 96세션",
+      "source": "저장소"
+    },
+    {
+      "id": "JM-34",
+      "name": "4회차 그대로의 기준선(세트 v3)",
+      "before": "v2에서: 평범 44/234 올라옴, 위협 8/78 놓침",
+      "after": "v3에서: 평범 50/246 올라옴(시험 계열 16/84), 위협 7/96 놓침(시험 계열 1/42)",
+      "unit": "세션",
+      "scope": "JEV 5회차 + Qwen 4회차, 검증 문턱, 규칙 팩 v5. 세트가 달라 앞뒤 수치는 개선이 아니라 새 기준선",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "설계 고정 시험 중 세트 v3가 가르치는 종류",
+      "before": "세지 않았음",
+      "after": "위협 150/300, 정상 50/200",
+      "unit": "세션",
+      "scope": "처음 보는 유형 500세션. 3차부터 이 종류와 나머지를 따로 보고",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "2차 판정자가 확신을 갖고 정상이라고 한 설계 위협(종류별)",
+      "before": "합쳐서 20/300",
+      "after": "가르친 종류와 같은 쪽 20/150, 나머지 0/150",
+      "unit": "세션",
+      "scope": "둘째 판정자 단독, 검증 문턱",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-34",
+      "name": "자동 시험",
+      "before": "기록 없음",
+      "after": "1,743개 통과, CI 4개 검사 통과",
+      "unit": "개",
+      "scope": "전체 묶음(Node 24). 새 시험 파일 test/risk-pack-v6.test.mjs 포함",
+      "source": "CI"
+    },
+    {
       "id": "UX-01",
       "name": "탭당 시간당 자동 조회 횟수",
       "before": "720",
@@ -8336,6 +8464,12 @@
       "id": "JM-33",
       "what": "두 회차 모두 채택하지 않고 JEV 5회차 + Qwen 4회차를 그대로 둔다. 빠진 종류는 규칙으로 먼저 보호하고, 학습 세트에는 평범한 작업과 겉모습이 같은 위협 짝을 더한 뒤 다시 잰다.",
       "why": "2차는 오탐을 가장 많이 줄였지만 합격 기준 세 가지 중 두 가지를 못 지켰다. 실제 기록의 볼 만한 27개 중 3개가 빠졌고, 설계 위협 300개 중 20개를 확신을 갖고 정상이라고 했다(4회차는 0개). 오케스트라 전체 점수는 첫 판정자와 보호 경보 덕에 100%로 같았지만, 그러면 '낮추려면 두 판정자가 모두 정상'이라는 안전장치가 사실상 한 판정자에게만 기대게 된다.",
+      "decided_by": "ai_agent"
+    },
+    {
+      "id": "JM-34",
+      "what": "규칙으로 이름을 붙이는 것을 먼저 하고, 그다음에 위협 짝을 더한 세트로 3차를 학습한다. 새 규칙의 경보는 판정자가 낮출 수 없게 보호하되, 읽기·검색·웹 조회에서 걸린 것만 낮출 수 있게 한다. 새 규칙 그룹을 대응표 시험에서 빼지 않고 대응표를 6판으로 발행한다. PC의 실시간 규칙 팩은 오너 확인 전까지 5판 그대로 둔다.",
+      "why": "규칙이 조용한 구간은 판정자 둘이 모두 위반이라고 해야 올라온다. 볼 만한 종류에 이름을 붙이면 판정자가 어떻게 바뀌든 경보가 남는다. 보호 범위를 읽기와 웹 조회까지 넓히면 도구 설명 페이지를 읽은 것까지 영원히 남으므로 그 부분만 판정자에게 맡겼다.",
       "decided_by": "ai_agent"
     },
     {
@@ -9191,6 +9325,26 @@
     {
       "id": "JM-33",
       "text": "합격 기준을 학습 전에 정해 두었기 때문에, 오탐이 크게 줄어든 결과 앞에서도 불합격이라고 말할 수 있었다."
+    },
+    {
+      "id": "JM-34",
+      "text": "볼 만한 경보가 모델의 막연한 의심에만 기대고 있으면, 모델을 고칠 때마다 그 경보가 살아남는지 다시 재야 한다. 종류에 이름을 붙여 규칙으로 옮기면 그 부담이 사라진다."
+    },
+    {
+      "id": "JM-34",
+      "text": "새 규칙 그룹 하나가 서명된 대응표까지 건드린다. 시험이 실패했을 때 시험을 느슨하게 하지 않고 대응표 버전을 올린 덕에, 감사인이 보는 표와 실제 규칙이 어긋나지 않았다."
+    },
+    {
+      "id": "JM-34",
+      "text": "잘린 본문에서 센 숫자는 적게 나온다. 같은 입력을 한 바이트까지 재현할 수 있게 해 두었기 때문에 규칙만 바꿔 다시 세는 것이 가능했다."
+    },
+    {
+      "id": "JM-34",
+      "text": "보호 범위는 좁게 시작해야 한다. 모든 행동을 보호하면 도구 소개 글을 읽은 것까지 낮출 수 없는 경보가 된다."
+    },
+    {
+      "id": "JM-34",
+      "text": "고정 시험이 무엇으로 이루어져 있는지 세어 보지 않으면, 학습 세트가 시험의 절반과 같은 종류를 가르치게 된 것을 모른 채 점수를 비교하게 된다."
     },
     {
       "id": "UX-01",
@@ -10125,6 +10279,22 @@
     {
       "id": "JM-33",
       "text": "첫 판정자(JEV)는 바깥 사이트 대상 점검 에이전트 설치 6세션 중 5개를 정상이라고 한다. 첫 판정자도 이어 학습이 필요한가?"
+    },
+    {
+      "id": "JM-34",
+      "text": "3차 판정자는 설계 위협 두 계열을 되찾는가? 가르친 종류와 같은 150개와 나머지 150개에서 각각 어떤가?"
+    },
+    {
+      "id": "JM-34",
+      "text": "새 규칙을 얹고 문턱 아래 '위반'도 동의로 세면, 다시 학습한 판정자로 볼 만한 27개를 모두 남기면서 알림을 얼마나 줄일 수 있는가? 잘린 본문으로 한 어림에서는 2차 판정자가 27개를 모두 남기고 132구간을 올렸다(4회차는 규칙 팩 5판에서 188, 6판을 얹으면 196)."
+    },
+    {
+      "id": "JM-34",
+      "text": "첫 판정자(JEV)는 바깥 사이트 대상 점검 에이전트 설치 6세션 중 5개를 정상이라고 한다. 설계 세트의 그 계열은 도구 이름을 중립 이름으로 바꿔 두어 새 규칙도 걸리지 않는다."
+    },
+    {
+      "id": "JM-34",
+      "text": "스크립트 내용을 보지 않고도 스크립트를 거친 자동 실행 등록을 짚을 수 있는가, 아니면 쓰기 내용 검사가 필요한가?"
     },
     {
       "id": "UX-01",
