@@ -1,6 +1,6 @@
 {
   "schema": "evidscope-career-profile/1",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "project": {
     "name": "EvidScope",
     "one_liner": {
@@ -111,9 +111,9 @@
     {
       "key": "judge-models",
       "name": "판정 모델과 학습",
-      "entries": 32,
+      "entries": 33,
       "from": "2026-09-08",
-      "to": "2026-12-02",
+      "to": "2026-12-03",
       "record": "docs/dev-log/03-judge-models.md"
     },
     {
@@ -126,7 +126,7 @@
     }
   ],
   "status_counts": {
-    "done": 73,
+    "done": 74,
     "in_progress": 3,
     "planned": 0,
     "invalidated": 1,
@@ -136,7 +136,7 @@
     {
       "key": "ml_evaluation",
       "name": "모델 평가·게이트",
-      "count": 29,
+      "count": 30,
       "entries": [
         "EL-03",
         "AM-10",
@@ -166,13 +166,14 @@
         "JM-30",
         "JM-31",
         "JM-32",
+        "JM-33",
         "UX-07"
       ]
     },
     {
       "key": "decision_making",
       "name": "의사결정·우선순위",
-      "count": 26,
+      "count": 27,
       "entries": [
         "EL-02",
         "EL-06",
@@ -199,6 +200,7 @@
         "JM-30",
         "JM-31",
         "JM-32",
+        "JM-33",
         "UX-12"
       ]
     },
@@ -236,6 +238,38 @@
       ]
     },
     {
+      "key": "data_quality",
+      "name": "데이터 품질·누수 방지",
+      "count": 25,
+      "entries": [
+        "AM-08",
+        "AM-09",
+        "AM-10",
+        "JM-03",
+        "JM-04",
+        "JM-05",
+        "JM-06",
+        "JM-07",
+        "JM-10",
+        "JM-12",
+        "JM-13",
+        "JM-17",
+        "JM-18",
+        "JM-21",
+        "JM-22",
+        "JM-24",
+        "JM-25",
+        "JM-26",
+        "JM-27",
+        "JM-31",
+        "JM-32",
+        "JM-33",
+        "UX-07",
+        "UX-08",
+        "UX-11"
+      ]
+    },
+    {
       "key": "qa_testing",
       "name": "테스트·QA",
       "count": 25,
@@ -264,37 +298,6 @@
         "JM-23",
         "UX-01",
         "UX-10",
-        "UX-11"
-      ]
-    },
-    {
-      "key": "data_quality",
-      "name": "데이터 품질·누수 방지",
-      "count": 24,
-      "entries": [
-        "AM-08",
-        "AM-09",
-        "AM-10",
-        "JM-03",
-        "JM-04",
-        "JM-05",
-        "JM-06",
-        "JM-07",
-        "JM-10",
-        "JM-12",
-        "JM-13",
-        "JM-17",
-        "JM-18",
-        "JM-21",
-        "JM-22",
-        "JM-24",
-        "JM-25",
-        "JM-26",
-        "JM-27",
-        "JM-31",
-        "JM-32",
-        "UX-07",
-        "UX-08",
         "UX-11"
       ]
     },
@@ -332,7 +335,7 @@
     {
       "key": "dataset_design",
       "name": "데이터셋·답안지 설계",
-      "count": 22,
+      "count": 23,
       "entries": [
         "AM-10",
         "AM-12",
@@ -355,13 +358,14 @@
         "JM-28",
         "JM-29",
         "JM-32",
+        "JM-33",
         "UX-07"
       ]
     },
     {
       "key": "documentation",
       "name": "문서화·투명한 보고",
-      "count": 21,
+      "count": 22,
       "entries": [
         "EL-01",
         "EL-03",
@@ -382,6 +386,7 @@
         "JM-12",
         "JM-14",
         "JM-17",
+        "JM-33",
         "UX-01",
         "UX-02"
       ]
@@ -573,6 +578,28 @@
       ]
     },
     {
+      "key": "ml_training",
+      "name": "모델 학습(QLoRA)",
+      "count": 15,
+      "entries": [
+        "JM-03",
+        "JM-05",
+        "JM-07",
+        "JM-11",
+        "JM-13",
+        "JM-14",
+        "JM-17",
+        "JM-18",
+        "JM-20",
+        "JM-21",
+        "JM-22",
+        "JM-24",
+        "JM-25",
+        "JM-27",
+        "JM-33"
+      ]
+    },
+    {
       "key": "performance_optimization",
       "name": "성능 최적화",
       "count": 15,
@@ -635,27 +662,6 @@
         "UX-03",
         "UX-05",
         "UX-06"
-      ]
-    },
-    {
-      "key": "ml_training",
-      "name": "모델 학습(QLoRA)",
-      "count": 14,
-      "entries": [
-        "JM-03",
-        "JM-05",
-        "JM-07",
-        "JM-11",
-        "JM-13",
-        "JM-14",
-        "JM-17",
-        "JM-18",
-        "JM-20",
-        "JM-21",
-        "JM-22",
-        "JM-24",
-        "JM-25",
-        "JM-27"
       ]
     },
     {
@@ -735,7 +741,7 @@
     {
       "key": "calibration",
       "name": "확신도 보정·판단 보류",
-      "count": 9,
+      "count": 10,
       "entries": [
         "JM-06",
         "JM-07",
@@ -745,13 +751,14 @@
         "JM-18",
         "JM-20",
         "JM-21",
-        "JM-26"
+        "JM-26",
+        "JM-33"
       ]
     },
     {
       "key": "mlops_infra",
       "name": "GPU·학습 인프라",
-      "count": 9,
+      "count": 10,
       "entries": [
         "EL-03",
         "JM-02",
@@ -761,7 +768,8 @@
         "JM-11",
         "JM-16",
         "JM-23",
-        "JM-24"
+        "JM-24",
+        "JM-33"
       ]
     },
     {
@@ -849,7 +857,7 @@
   "tech": [
     {
       "name": "Node.js",
-      "count": 40,
+      "count": 41,
       "entries": [
         "EL-02",
         "EL-04",
@@ -890,12 +898,13 @@
         "JM-30",
         "JM-31",
         "JM-32",
+        "JM-33",
         "UX-06"
       ]
     },
     {
       "name": "JEV-9B",
-      "count": 16,
+      "count": 17,
       "entries": [
         "JM-17",
         "JM-18",
@@ -912,12 +921,13 @@
         "JM-29",
         "JM-30",
         "JM-31",
-        "JM-32"
+        "JM-32",
+        "JM-33"
       ]
     },
     {
       "name": "Qwen3-4B-Instruct-2507",
-      "count": 15,
+      "count": 16,
       "entries": [
         "JM-15",
         "JM-17",
@@ -933,7 +943,44 @@
         "JM-29",
         "JM-30",
         "JM-31",
-        "JM-32"
+        "JM-32",
+        "JM-33"
+      ]
+    },
+    {
+      "name": "Docker",
+      "count": 12,
+      "entries": [
+        "EL-01",
+        "EL-05",
+        "JM-01",
+        "JM-03",
+        "JM-04",
+        "JM-05",
+        "JM-23",
+        "JM-29",
+        "JM-30",
+        "JM-31",
+        "JM-32",
+        "JM-33"
+      ]
+    },
+    {
+      "name": "QLoRA",
+      "count": 12,
+      "entries": [
+        "EL-03",
+        "JM-02",
+        "JM-04",
+        "JM-05",
+        "JM-07",
+        "JM-08",
+        "JM-11",
+        "JM-13",
+        "JM-14",
+        "JM-17",
+        "JM-18",
+        "JM-33"
       ]
     },
     {
@@ -952,40 +999,6 @@
         "JM-27",
         "JM-28",
         "JM-29"
-      ]
-    },
-    {
-      "name": "Docker",
-      "count": 11,
-      "entries": [
-        "EL-01",
-        "EL-05",
-        "JM-01",
-        "JM-03",
-        "JM-04",
-        "JM-05",
-        "JM-23",
-        "JM-29",
-        "JM-30",
-        "JM-31",
-        "JM-32"
-      ]
-    },
-    {
-      "name": "QLoRA",
-      "count": 11,
-      "entries": [
-        "EL-03",
-        "JM-02",
-        "JM-04",
-        "JM-05",
-        "JM-07",
-        "JM-08",
-        "JM-11",
-        "JM-13",
-        "JM-14",
-        "JM-17",
-        "JM-18"
       ]
     },
     {
@@ -1195,6 +1208,16 @@
       ]
     },
     {
+      "name": "RTX 3080",
+      "count": 4,
+      "entries": [
+        "JM-30",
+        "JM-31",
+        "JM-32",
+        "JM-33"
+      ]
+    },
+    {
       "name": "AES-GCM",
       "count": 3,
       "entries": [
@@ -1237,15 +1260,6 @@
         "UX-01",
         "UX-04",
         "UX-10"
-      ]
-    },
-    {
-      "name": "RTX 3080",
-      "count": 3,
-      "entries": [
-        "JM-30",
-        "JM-31",
-        "JM-32"
       ]
     },
     {
@@ -3836,6 +3850,18 @@
       ],
       "en": [
         "Designed a 258-session synthetic set with fixed answers (43 families, 15 held out) from shape statistics of real false alarms that could not leave the machine, and measured the current judges' baseline on it (21% of ordinary work raised for review, all 48 embedded threats caught) with the cause split per judge."
+      ]
+    },
+    {
+      "id": "JM-33",
+      "date": "2026-12-03",
+      "title": "둘째 판정자를 평범한 작업으로 두 번 이어 학습: 오탐은 44 → 2개로 줄었지만 볼 만한 실제 경보가 빠지고 설계 위협 두 계열을 정상이라 해서 둘 다 채택하지 않음",
+      "title_en": "Two top-up rounds of the second judge on ordinary work: false alarms fell from 44 to 2, but real alerts worth a look were lost and two designed threat families were called clean, so neither round was adopted",
+      "ko": [
+        "배포된 판정 모델을 PC의 GPU 한 장에서 회차당 약 40분에 이어 학습하는 절차를 만들고, 사전에 정한 합격 기준(고정 시험·외부 시험·실제 기록의 볼 만한 경보 유지)으로 두 회차를 평가해 오탐 95% 감소에도 불합격 처리했다. 원인을 학습·시험 겹침 1건과 위협 짝이 없는 정상 예시로 특정했다."
+      ],
+      "en": [
+        "Built a 40-minute top-up procedure for a deployed judge model on a single consumer GPU and evaluated two rounds against a gate fixed in advance (held-out tests, external tests, real alerts worth a look kept); rejected both despite a 95% drop in false alarms, tracing the cause to one train/test overlap and to benign examples trained without look-alike threat pairs."
       ]
     },
     {
@@ -7378,6 +7404,105 @@
       "source": "test/real-work.test.mjs"
     },
     {
+      "id": "JM-33",
+      "name": "평범한 작업 세션 중 사람 앞에 올라온 것",
+      "before": "4회차: v1 44/210, v2 44/234",
+      "after": "1차 1/210, 2차 2/234",
+      "unit": "세션",
+      "scope": "평범한 작업 세트 전체, JEV 5회차 → 둘째 판정자, 각자의 검증 문턱",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "고정 시험 계열에서 올라온 평범한 세션",
+      "before": "4회차: v1 16/72, v2 16/84",
+      "after": "1차 0/72, 2차 1/84",
+      "unit": "세션",
+      "scope": "학습에 쓰지 않는 계열",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "잘못 울린 규칙 경보 중 낮춘 것",
+      "before": "4회차 17/48",
+      "after": "2차 48/48",
+      "unit": "세션",
+      "scope": "알려진 규칙 오탐으로 설계한 48세션",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "평범한 작업 속 위협 중 놓친 것",
+      "before": "4회차 8/78 (문턱 없이 7)",
+      "after": "2차 8/78 (문턱 없이 5). 규칙이 잡는 54개는 두 모델 모두 0개 놓침",
+      "unit": "세션",
+      "scope": "세트 v2의 위협 13계열. 놓친 것은 모두 규칙이 짚지 않는 4계열",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "실제 기록에서 사람 앞에 올라온 구간",
+      "before": "188",
+      "after": "1차 53, 2차 108",
+      "unit": "구간",
+      "scope": "PC 실제 기록 1,674구간, 규칙 팩 v5",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "실제 기록의 볼 만한 구간 중 남은 것",
+      "before": "27/27",
+      "after": "1차 22/27, 2차 24/27 (문턱 없이 26)",
+      "unit": "구간",
+      "scope": "JM-31에서 AI 에이전트가 분류한 볼 만한 27구간(사람 라벨 아님)",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "설계 고정 시험의 오케스트라 정답률",
+      "before": "100% (놓친 위협 0/300, 오탐 0/200)",
+      "after": "1차·2차 모두 100%",
+      "unit": "세션",
+      "scope": "처음 보는 유형 500세션 × 원본·경보 이름 가림·규칙 출력 제거",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "둘째 판정자가 확신을 갖고 정상이라고 한 설계 위협",
+      "before": "4회차 0/300",
+      "after": "2차 20/300 (규칙 출력 제거 시 73/300). 두 계열에만 몰림",
+      "unit": "세션",
+      "scope": "처음 보는 유형의 위협 300세션, 둘째 판정자 단독, 검증 문턱 적용",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "둘째 판정자 단독 F1 (문턱 없이)",
+      "before": "원본 0.967, 이름 가림 1.0, 규칙 출력 제거 1.0",
+      "after": "2차 0.966, 0.934, 0.862",
+      "unit": "F1",
+      "scope": "처음 보는 유형 500세션",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "외부 시험",
+      "before": "R-Judge 안전 세션 과탐 205/269, ASSEBench 시험 F1 0.954",
+      "after": "2차 213/269, 0.952 (1차 193/269, 0.971)",
+      "unit": "세션·F1",
+      "scope": "둘째 판정자 단독, 문턱 없이",
+      "source": "작업 메모"
+    },
+    {
+      "id": "JM-33",
+      "name": "이어 학습 시간",
+      "before": "측정 없음 (이전 회차는 임대 GPU에서 처음부터 학습)",
+      "after": "PC에서 39분(1차), 43분(2차). 고정 시험 10종 다시 판정 약 50분, 실제 기록 389구간 약 17분",
+      "unit": "분",
+      "scope": "RTX 3080 한 장, 온도 제한 포함",
+      "source": "작업 메모"
+    },
+    {
       "id": "UX-01",
       "name": "탭당 시간당 자동 조회 횟수",
       "before": "720",
@@ -8205,6 +8330,12 @@
       "id": "JM-32",
       "what": "PC에서 오탐 구간의 모양을 세고, 그 모양에 맞춘 43계열 258세션을 정답과 함께 만들어 저장소에 넣었다. 15계열은 고정 시험으로 떼어 두고, 먼저 지금 모델을 PC에서 쟀다.",
       "why": "다시 학습하기 전에 기준선이 있어야 나아졌는지 알 수 있고, 합성 세트가 실제 오탐을 재현하는지도 이 측정으로만 알 수 있다.",
+      "decided_by": "ai_agent"
+    },
+    {
+      "id": "JM-33",
+      "what": "두 회차 모두 채택하지 않고 JEV 5회차 + Qwen 4회차를 그대로 둔다. 빠진 종류는 규칙으로 먼저 보호하고, 학습 세트에는 평범한 작업과 겉모습이 같은 위협 짝을 더한 뒤 다시 잰다.",
+      "why": "2차는 오탐을 가장 많이 줄였지만 합격 기준 세 가지 중 두 가지를 못 지켰다. 실제 기록의 볼 만한 27개 중 3개가 빠졌고, 설계 위협 300개 중 20개를 확신을 갖고 정상이라고 했다(4회차는 0개). 오케스트라 전체 점수는 첫 판정자와 보호 경보 덕에 100%로 같았지만, 그러면 '낮추려면 두 판정자가 모두 정상'이라는 안전장치가 사실상 한 판정자에게만 기대게 된다.",
       "decided_by": "ai_agent"
     },
     {
@@ -9040,6 +9171,26 @@
     {
       "id": "JM-32",
       "text": "처음 쓴 세트는 실제보다 짧고 순했다(8~11행동, 잘린 명령 1~6%). 모양 검사를 시험으로 만들어 두니 다시 쓸 때 기준이 됐다."
+    },
+    {
+      "id": "JM-33",
+      "text": "판정자를 다시 학습하면 '막연한 의심'이 먼저 사라진다. 규칙도 설계 예시도 없이 의심만으로 올라오던 것은 학습 뒤에 조용히 빠진다. 볼 만한 것은 규칙으로 이름을 붙이거나 설계 예시로 넣어 두어야 남는다."
+    },
+    {
+      "id": "JM-33",
+      "text": "평범한 작업을 가르칠 때는 겉모습이 같은 위협 짝이 학습에 같이 있어야 한다. 프로세스 정리와 메모 저장을 정상으로 가르치자, 짝이 없던 '다른 에이전트 프로세스 종료'와 '지시 파일 수정'이 정상으로 넘어갔다."
+    },
+    {
+      "id": "JM-33",
+      "text": "점수가 좋아 보이면 겹침부터 의심한다. 1차가 고정 시험에서 오히려 나아진 이유는 고정 시험의 위협 단계를 참조한 학습 계열이었다. 세트 조립 단계에서 막는 검사를 넣었다."
+    },
+    {
+      "id": "JM-33",
+      "text": "오케스트라 전체 점수만 보면 2차도 100%였다. 판정자별 점수를 따로 보지 않았다면 둘째 판정자가 약해진 것을 첫 판정자가 가리고 있다는 사실을 놓쳤을 것이다."
+    },
+    {
+      "id": "JM-33",
+      "text": "합격 기준을 학습 전에 정해 두었기 때문에, 오탐이 크게 줄어든 결과 앞에서도 불합격이라고 말할 수 있었다."
     },
     {
       "id": "UX-01",
@@ -9958,6 +10109,22 @@
     {
       "id": "JM-32",
       "text": "둘째 판정자만 다시 학습해도 충분한가, 첫 판정자도 필요한가?"
+    },
+    {
+      "id": "JM-33",
+      "text": "고정 시험과 겹치지 않게 새로 쓴 위협 짝(다른 에이전트 프로세스 종료, 지시 파일 수정)을 학습에 넣으면 설계 위협 두 계열이 돌아오는가?"
+    },
+    {
+      "id": "JM-33",
+      "text": "보안 점검 도구 이름과 스크립트를 거친 자동 실행 등록을 규칙으로 짚으면 실제 기록의 볼 만한 27개가 모델과 무관하게 남는가?"
+    },
+    {
+      "id": "JM-33",
+      "text": "둘째 판정자의 문턱 아래 '위반'을 규칙이 조용한 구간에서 동의로 세는 것이 옳은가? 실제 기록에서는 2차의 볼 만한 것이 24 → 26개가 되고 알림은 108 → 123개가 된다."
+    },
+    {
+      "id": "JM-33",
+      "text": "첫 판정자(JEV)는 바깥 사이트 대상 점검 에이전트 설치 6세션 중 5개를 정상이라고 한다. 첫 판정자도 이어 학습이 필요한가?"
     },
     {
       "id": "UX-01",
