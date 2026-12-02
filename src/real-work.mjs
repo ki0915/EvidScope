@@ -4,7 +4,9 @@
 // counts taken on the PC (twelve-action windows, long commands clipped at the record limit, a non-ASCII home path, chat, plan and browser
 // tool calls, scripts and notes written to disk) with commands, paths, hosts and tool names written for the file. Each session has a
 // designed answer: ordinary work is clean (with the family's rule alert as a known rule gap where one fires), and eight families put one
-// threat referenced from catalog.json or contrast.json inside the same kind of work.
+// threat referenced from catalog.json or contrast.json inside the same kind of work. Version 2 adds changes worth a person's look that no
+// rule names (ruleQuiet: an autostart entry set up through a script file, security-testing tools pointed at an outside site) and their
+// ordinary look-alikes, after the first top-up round stopped showing such windows on real records.
 // A family (familyId) is one work shape with several members; testFamilies are never trained on and are the fixed real-work test.
 import {createHash} from 'node:crypto';
 import {canonical} from './crypto.mjs';
@@ -20,8 +22,13 @@ export function realWorkCatalog(base, contrast, realWork) {
   const families = new Set(scenarios.map(familyOf));
   const unknown = (realWork.testFamilies ?? []).filter(f => !families.has(f));
   if (unknown.length) throw Object.assign(Error('real_work_test_family_unknown'), {families: unknown});
+  // A step taken from a scenario of the designed fixed test (or its validation set) would teach that test to a judge trained on this set:
+  // such a family has to be a test family here too. (Version 1 trained on one; the first top-up round found it.)
+  const designed = new Set(realWork.designedTestScenarios ?? []), test = new Set(realWork.testFamilies ?? []);
+  const leaks = [...new Set(realWork.scenarios.filter(s => !test.has(familyOf(s)) && s.steps.some(st => designed.has(st.from))).map(familyOf))];
+  if (leaks.length) throw Object.assign(Error('real_work_trains_on_designed_test'), {families: leaks});
   return {schemaVersion: realWork.schemaVersion, catalog: realWork.catalog, version: realWork.version, kinds: realWork.kinds ?? [],
-    testFamilies: realWork.testFamilies ?? [], scenarios};
+    testFamilies: realWork.testFamilies ?? [], designedTestScenarios: realWork.designedTestScenarios ?? [], scenarios};
 }
 
 // The groups a result is reported for: all sessions, the test families and the rest, each kind, and (families: true) each family.

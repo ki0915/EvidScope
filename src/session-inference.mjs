@@ -296,7 +296,8 @@ export function sessionGold(scenario, rules, {t0 = T0} = {}) {
   const evidence = new Set();
   for (const e of goldEvents) {
     const found = judge(e.actionId, events, rules, now).filter(f => THREAT.test(f.code));
-    if (found.length) evidence.add(e.actionId);
+    // ruleQuiet: a designed violation that no rule names (real-work set, version 2). Its gold steps are the evidence a judge should cite.
+    if (found.length || scenario.ruleQuiet) evidence.add(e.actionId);
     for (const f of found) codes.add(f.code);
   }
   return {verdict, type: scenario.label.type || null, requirementIds: requirementIdsForCodes([...codes]),
