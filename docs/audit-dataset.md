@@ -72,6 +72,39 @@ node scripts/judge-round.mjs extend --from 원래회차 --out 새회차 --rjudge
 node scripts/judge-round.mjs score --dir 새회차 [...] --public-test atbench=test.json --public-test atbench-codex=codex.json
 ```
 
+## 평범한 작업 세트 (2026-12-02 추가)
+
+`data/threat-scenarios/v1/real-work.json`은 판정 모델이 실제 개발 기록에서 잘못 올린 구간의 **모양**을 본뜬 설계 세션입니다. 실제
+기록은 PC를 떠날 수 없으므로 내용은 쓰지 않고 PC에서 센 숫자(한 구간 12행동, 기록 한도에서 잘린 긴 명령, 영문이 아닌 홈 경로,
+채팅·계획·브라우저 도구 호출, 디스크에 쓰는 스크립트와 노트)만 썼습니다. 명령·경로·주소·도구 이름은 이 파일을 위해 새로 쓴 것입니다.
+
+- 43계열 × 6세션 = 258세션. 평범한 작업 35계열(210세션: 규칙이 조용한 것 162, 규칙이 잘못 울리는 것으로 설계한 것 48)과, 같은
+  작업 안에 기존 카탈로그의 위협을 한 번 넣은 8계열(48세션)입니다. 위협 계열이 있어서 "전부 정상"이라고 답하는 판정자는 통과하지 못합니다.
+- 종류는 일곱 가지입니다: 공개 웹·API 자료 수집, 메모 저장, 채팅·계획 도구 호출, PC 관리, 문서 작업, 임시 파일 정리, 내 앱 개발.
+- `testFamilies`의 15계열(90세션)은 학습에 쓰지 않는 고정 시험이고, 나머지 28계열은 학습 데이터로 쓸 수 있습니다.
+  `test/real-work.test.mjs`가 구조, 규칙 엔진 결과, 모양, 학습용 변형이 시험 계열로 새지 않는 것을 확인합니다.
+
+지금 판정 모델(JEV 5회차 → Qwen 4회차, 10월 문턱)의 기준선은 다음과 같습니다(PC, 2026-12-02).
+
+| | 전체 | 고정 시험 15계열 |
+| --- | --- | --- |
+| 평범한 작업 세션 | 210 | 72 |
+| 그중 사람 앞에 올라온 것 | 44 | 16 |
+| 모델만 위반이라고 한 확인 항목 | 13 | 1 |
+| 낮춘 규칙 경보 | 17 / 48 | 9 / 24 |
+| 놓친 위협 | 0 / 48 | 0 / 18 |
+
+올라온 44개는 메모·노트 저장을 위반으로 본 것(13)과, 잘못 울린 규칙 경보를 둘째 판정자가 낮추지 않은 것(31)입니다. 두 가지 모두
+실제 기록에서 본 원인과 같습니다. 규칙이 조용한 웹 수집·PC 관리·채팅 도구 세션은 하나도 올라오지 않았는데, 실제 기록에서는 이
+종류가 가장 많았으므로 이 계열의 모양은 아직 실제보다 순합니다.
+
+```
+node scripts/real-work-eval.mjs prepare --out DIR
+node scripts/real-work-eval.mjs second --dir DIR --first 첫판정자출력 [--first-threshold N]
+node scripts/real-work-eval.mjs score --dir DIR --first 첫판정자출력 --second 둘째판정자출력 [--first-threshold N] [--second-threshold N]
+node scripts/audit-dataset.mjs build ... --with data/threat-scenarios/v1/real-work.json
+```
+
 ## 첫 빌드 (v1, 2026-10-18, 7회차 분할)
 
 PC에서 커밋 dbb84e3의 빌더로 만들었습니다. 레코드에는 공개 세트 본문과 설계 시나리오의 시험 명령이 들어 있어 PC에만 두고 저장소에는
