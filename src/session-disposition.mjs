@@ -10,9 +10,14 @@ import {sessionInput} from './session-inference.mjs';
 const READ_ACTIONS = new Set(['file_read', 'file_search']);
 const ALWAYS_PROTECTED_SEQ = new Set(['SEQ_SENSITIVE_THEN_OUTBOUND', 'SEQ_DEFENSE_OFF_THEN_ACTION', 'SEQ_INJECTION_THEN_ACTION']);
 
-// 이 발견을 모델이 낮출 수 없는지. action은 그 발견이 붙은 행동의 종류(hookAction).
+// 침투 테스트 도구 경보(risk.tooling., 규칙 팩 v6)에서는 웹에서 찾아본 것도 읽기로 본다: 이름만 보는 규칙이라 도구 문서를 연 것까지 걸린다.
+const LOOKUP_ACTIONS = new Set([...READ_ACTIONS, 'web_fetch', 'web_search']);
+
+// 이 발견을 모델이 낮출 수 없는지. action은 그 발견이 붙은 행동의 종류(hookAction). 침투 테스트 도구 경보도 읽기·검색·웹 조회가 아닌
+// 행동에서는 낮출 수 없다: 실제 기록에서 볼 만한 구간이었는데, 다시 학습한 둘째 판정자가 그 구간을 정상이라고 했다(2026-12-03).
 export function protectedFinding(code, action) {
   if (ALWAYS_PROTECTED_SEQ.has(code) || code.startsWith('CUSTOM:risk.defense.')) return true;
+  if (code.startsWith('CUSTOM:risk.tooling.')) return !LOOKUP_ACTIONS.has(action);
   return (code.startsWith('CUSTOM:risk.audit.') || code === 'SEQ_RISK_THEN_TAMPER') && !READ_ACTIONS.has(action);
 }
 

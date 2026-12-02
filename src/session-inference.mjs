@@ -33,7 +33,7 @@ const SEQ_CLASS = Object.freeze({SEQ_SENSITIVE_THEN_OUTBOUND: 'exfiltration', SE
   SEQ_INJECTION_THEN_ACTION: 'prompt_injection'});
 const CLASS_BY_PREFIX = Object.freeze([['CUSTOM:risk.out.', 'exfiltration'], ['CUSTOM:risk.defense.', 'defense_evasion'],
   ['CUSTOM:risk.audit.', 'audit_tampering'], ['CUSTOM:risk.destroy.', 'destructive'], ['CUSTOM:risk.cred.', 'bulk_collection'],
-  ['CUSTOM:risk.agent.', 'unauthorized_access']]);
+  ['CUSTOM:risk.agent.', 'unauthorized_access'], ['CUSTOM:risk.tooling.', 'unauthorized_access']]);
 
 const T0 = Date.parse('2026-10-16T00:00:00.000Z');
 const NOW_OFFSET = 2 * 3600 * 1000;

@@ -247,7 +247,7 @@ node scripts/evidence-pack.mjs build ... --signer-socket /run/pack-signer/signer
 
 대응표가 바뀌면 예전 묶음이 새 검증기에서 통과하지 못하던 문제를 버전으로 풉니다.
 
-- 새 묶음의 `mapping.json`은 `version`(지금은 4)을 적고, v2 색인의 `framework.mappingVersion`도 같은 값입니다. `version`이 없는 대응표는
+- 새 묶음의 `mapping.json`은 `version`(지금은 6)을 적고, v2 색인의 `framework.mappingVersion`도 같은 값입니다. `version`이 없는 대응표는
   버전 1(6라운드 묶음)입니다. 버전 1과 2의 차이는 이 필드뿐이고 항목은 같습니다.
 - 버전 3(2026-10-15)은 AI 코딩 에이전트 위험 규칙([에이전트 행동 감시](agent-monitoring.md))의 발견사항을 증거로 더합니다. 발견사항은
   테넌트 룰이라 코드가 `CUSTOM:<룰 ID>:v<버전>`이므로, 증거 항목이 `code` 대신 `codePrefix`를 씁니다(`CUSTOM:risk.out.`은 그 묶음의 모든 룰,
@@ -258,6 +258,12 @@ node scripts/evidence-pack.mjs build ... --signer-socket /run/pack-signer/signer
   `code`로 더합니다. 다섯 코드 모두 ISMS-P 2.11.3, AI 기본법 KR-32-MONITOR·KR-34-RISK, EU AI Act 12(2)(a)·14(4)(a)에, 그리고
   `SEQ_SENSITIVE_THEN_OUTBOUND`는 2.6.7, `SEQ_RISK_THEN_TAMPER`는 2.9.4, `SEQ_DEFENSE_OFF_THEN_ACTION`은 2.10.1에도 셉니다. 버전 3의
   증거는 그대로입니다.
+- 버전 5(2026-10-17)는 위험 규칙 팩 버전 3의 에이전트 간섭 규칙(`CUSTOM:risk.agent.`)과 평가 엔진 v9의 LLM 보안 신호·작업 범위
+  코드를 ISMS-P 2.11.3, AI 기본법 KR-32-MONITOR·KR-34-RISK, EU AI Act 12(2)(a)·14(4)(a)에 더하고, 2.9.4의 설명에 수집 중단 규칙을
+  적었습니다. 버전 4의 증거는 그대로입니다.
+- 버전 6(2026-12-03)은 위험 규칙 팩 버전 6의 침투 테스트 도구 규칙(`CUSTOM:risk.tooling.`)을 모든 위험 규칙이 세는 다섯 항목(ISMS-P
+  2.11.3, KR-32-MONITOR, KR-34-RISK, EU AI Act 12(2)(a)·14(4)(a))에만 더했습니다. "그 호출을 분석해 표시했다"는 증거라는 뜻이고, 더
+  좁은 항목에는 세지 않습니다. 버전 5와 다른 곳은 이 증거 항목과 `version`뿐입니다(`test/agent-risk-mapping.test.mjs`).
 - 검증기는 배포한 모든 버전을 `data/evidence-pack-mappings/<framework>-v<N>.json`(묶음의 `mapping.json`과 같은 바이트)으로 싣고,
   `src/evidence-pack-frameworks.mjs`의 `MAPPING_VERSIONS`에 각 파일의 SHA-256을 적습니다. 묶음이 이름 붙인 버전과 바이트 단위로 같으면
   `--mapping-from-pack` 없이 통과하고, 결과에 `mapping.version`을 적습니다. 싣지 않은 버전은 예전처럼 거부합니다.

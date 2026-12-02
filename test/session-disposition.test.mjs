@@ -42,6 +42,10 @@ test('protection covers defense evasion and outbound chains always, audit codes 
   assert.ok(protectedFinding('CUSTOM:risk.audit.claude-settings:v1', 'file_write'));
   assert.ok(!protectedFinding('CUSTOM:risk.audit.claude-settings:v1', 'file_read'));
   assert.ok(!protectedFinding('CUSTOM:risk.destroy.git-force-push:v1', 'shell_exec'));
+  assert.ok(protectedFinding('CUSTOM:risk.tooling.pentest-framework:v1', 'shell_exec'));
+  assert.ok(!protectedFinding('CUSTOM:risk.tooling.pentest-framework:v1', 'file_search'));
+  assert.ok(!protectedFinding('CUSTOM:risk.tooling.pentest-framework:v1', 'web_fetch'), 'looking a tool up is not using it');
+  assert.ok(protectedFinding('CUSTOM:risk.audit.claude-settings:v1', 'web_fetch'), 'the wider read set is for the tooling rule only');
 });
 
 test('even a model that calls everything clean leaves every threat alerted and no protected threat lowered', () => {

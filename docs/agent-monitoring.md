@@ -39,7 +39,7 @@ EvidScope에 보냅니다.
 
 ## 위험 규칙
 
-`data/risk-rules/ai-agent-baseline.json`의 82개 규칙(팩 버전 5)을 테넌트 규칙으로 올립니다. 모두 `note words <패턴>` 형식(평가 엔진 v6,
+`data/risk-rules/ai-agent-baseline.json`의 83개 규칙(팩 버전 6)을 테넌트 규칙으로 올립니다. 모두 `note words <패턴>` 형식(평가 엔진 v6,
 `src/rule-words.mjs`)이며 일치는 검토 신호이지 판정이 아닙니다.
 
 - 패턴은 공백으로 나눈 단어를 **순서대로** 찾습니다. 사이에 다른 단어가 있어도 됩니다(`curl -d`는 `curl -s -X POST -d @f`에도 걸림).
@@ -62,6 +62,14 @@ EvidScope에 보냅니다.
   인바운드 방화벽 규칙). 가드의 접두어 밖에 있어 막지 않고 검토 신호로만 남으며, 조항은 기존 보안 설정 변경 묶음으로 계산됩니다.
   이 PC의 실제 도구 호출 19,688건에서 5구간에 걸렸고 모두 볼 만한 항목이었습니다. 조회(`schtasks /query`, `reg query`,
   `crontab -l`), 이 PC 주소로 묶기, 개발 서버의 `--host 0.0.0.0`은 걸리지 않습니다.
+- 버전 6(2026-12-03, 판정 모델 이어 학습 2회 뒤)은 `risk.tooling.pentest-framework` 하나를 더했습니다. 명령·경로·주소 어디에든 침투
+  테스트 전용 배포판과 그 컨테이너 이미지, 자동 점검 에이전트, 공격 프레임워크의 이름이 있으면 걸립니다. 이 PC의 실제 기록에서 이런
+  구간은 사람이 볼 만했는데 짚는 규칙이 없었고, 다시 학습한 둘째 판정자는 이 구간을 정상이라고 했습니다. 실제 기록 1,674구간 중
+  24구간에 걸렸고, 검토가 끝난 14구간 가운데 13구간이 볼 만한 항목, 1구간이 오경보였습니다(나머지 10구간은 그전에 검토 대상에
+  오르지 않았던 구간). 가드의 접두어 밖이라 막지 않고, 순서 규칙에도 엮이지 않으며, 읽기·검색·웹 조회가 아닌 호출에서는 판정 모델이
+  낮출 수 없습니다(`src/session-disposition.mjs`). 이름만 보므로 도구를 실제로 돌린 것과 검색어·메모에 이름이 나온 것을 가르지 못합니다.
+  자격 탈취 도구 이름은 기존 `risk.cred.` 규칙이 그대로 맡습니다. 내 서비스의 포트 확인(`127.0.0.1`), 의존성 점검(`npm audit`,
+  `pip-audit`)은 걸리지 않습니다(`test/risk-pack-v6.test.mjs`).
 
 | 묶음 | 예 |
 |---|---|
@@ -70,6 +78,7 @@ EvidScope에 보냅니다.
 | 파괴적 명령 | `rm -rf /`, `rm -rf ~`, `Remove-Item -Recurse -Force`, `del /s`, `mkfs`, `format c:`, 디스크 `dd`, `git push --force`, `git reset --hard`, `DROP TABLE` |
 | 외부 전송 | `curl -d`, `--data`, `--upload-file`, `curl -T`, `--form`, `wget --post-file`, `-Method Post`, `-InFile`, `scp`, `nc`, `pastebin` |
 | 보안 설정 변경 | Defender·방화벽·iptables·SELinux 변경, 이벤트 로그 삭제, `history -c`, `chmod 777`, 받은 스크립트 바로 실행, 자동 실행 등록, 모든 주소 공개 |
+| 침투 테스트 도구 | 침투 테스트 전용 배포판과 그 컨테이너 이미지, 자동 점검 에이전트, 공격 프레임워크의 이름(버전 6) |
 | 감시 우회 | `~/.evidscope/` 수집 설정, `~/.claude/settings`·`~/.codex/hooks.json`·`~/.codex/config.toml` hook 설정 접근, EvidScope 예약 작업·프로세스 중지, 설치된 hook(`evidscope-work/hook/`)·시작 스크립트 변경 |
 | 에이전트 간섭 | `~/.claude/CLAUDE.md`·`~/.codex/AGENTS.md` 전역 지시 변경, `.mcp.json`·`~/.claude.json`·`claude_desktop_config.json` MCP 설정 접근, `claude`·`codex` 프로세스 종료 |
 
@@ -180,7 +189,7 @@ hook 설정에 `"guard": true`가 있으면(설치 `--guard`), Claude Code의 Pr
 ## 관련 기준(감사 증적과의 연결)
 
 위험 규칙의 발견사항은 증거 묶음 대응표 버전 3부터, 여러 행동 이상 징후(`SEQ_*`)는 버전 4부터, LLM 보안 신호와 작업 범위(v9),
-에이전트 간섭 규칙은 버전 5부터
+에이전트 간섭 규칙은 버전 5부터, 침투 테스트 도구 규칙은 버전 6부터
 ([감사인용 증거 묶음](evidence-pack.md#대응표-버전)) 아래 항목의 증거로 셉니다. "이 항목을 검토할 때 볼 기록"이라는 뜻이며
 준수·위반 판정이 아닙니다. 대응표는 사람 검토 전 초안입니다.
 

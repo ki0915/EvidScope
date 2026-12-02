@@ -13,7 +13,7 @@ import {GUARD_RULES, guardDecision} from '../src/agent-hook-guard.mjs';
 import {classOf} from '../src/sequence-rules.mjs';
 
 const pack = JSON.parse(readFileSync(new URL('../data/risk-rules/ai-agent-baseline.json', import.meta.url), 'utf8'));
-const added = pack.rules.slice(67);
+const added = pack.rules.slice(67, 82);
 const rules = pack.rules.map(r => ({...validateRule({id: r.id, title: r.title, field: r.field, op: r.op, value: r.value, severity: r.severity},
   {id: 'alpha-reviewer'}, 1), status: 'active'}));
 const now = new Date(Date.now() - 60000);
@@ -24,8 +24,7 @@ const newHits = command => rules.filter(r => r.id.startsWith('risk.defense.') &&
   .map(r => r.id.slice('risk.defense.'.length));
 
 test('pack v5 appends fifteen words rules under risk.defense., none of which the guard stops', () => {
-  assert.equal(pack.version, 5);
-  assert.equal(pack.rules.length, 82);
+  assert.ok(pack.version >= 5 && pack.rules.length >= 82, 'later versions only append (test/risk-pack-v6.test.mjs)');
   assert.equal(added.length, 15);
   for (const r of added) {
     assert.ok(r.id.startsWith('risk.defense.') && r.group === 'defense_tampering', r.id);

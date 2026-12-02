@@ -1,7 +1,8 @@
 // Mapping version 3: the findings of the AI agent risk rules (data/risk-rules/ai-agent-baseline.json) as evidence of
 // AI 기본법, ISMS-P and EU AI Act items, by code prefix (docs/agent-monitoring.md). Version 4 adds the sequence findings of
 // evaluation engine v5 (src/sequence-rules.mjs) by code. Version 5 adds the agent interference rules of risk pack version 3 by prefix
-// and the LLM security findings of engine v9 (src/content-rules.mjs) by code.
+// and the LLM security findings of engine v9 (src/content-rules.mjs) by code. Version 6 adds the penetration-testing tooling rule of
+// risk pack version 6 by prefix, to the items every risk rule counts for.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -44,15 +45,13 @@ test('version 4 only adds the sequence codes to version 3', () => {
   }
 });
 
-test('version 5 is the shipped current mapping and only adds the interference prefix and the LLM codes to version 4', () => {
-  assert.equal(MAPPING_VERSION, 5);
+test('version 5 only adds the interference prefix and the LLM codes to version 4', () => {
   assert.deepEqual(Object.values(AGENT_LLM).map(e => e.code), [...CONTENT_CODES], 'one entry per code engine v9 emits');
   assert.deepEqual(Object.values(AGENT_SCOPE).map(e => e.code), [...SCOPE_CODES]);
   const v9 = [...CONTENT_CODES, ...SCOPE_CODES];
   const added = e => e.codePrefix === 'CUSTOM:risk.agent.' || v9.includes(e.code), key = e => `${e.type}:${e.code ?? e.codePrefix ?? e.name}`;
   for (const id of FRAMEWORKS) {
     const v4 = JSON.parse(shippedMapping(id, 4)), v5 = JSON.parse(shippedMapping(id, 5));
-    assert.deepEqual(JSON.parse(JSON.stringify(frameworkMapping(id))), v5, `${id}: the builder writes version 5`);
     assert.deepEqual(v5.items.map(i => i.id), v4.items.map(i => i.id), id);
     for (const [n, item] of v5.items.entries()) {
       assert.deepEqual(item.evidence.filter(e => !added(e)).map(key), v4.items[n].evidence.map(key), `${id} ${item.id} keeps its version 4 evidence`);
@@ -69,6 +68,26 @@ test('version 5 is the shipped current mapping and only adds the interference pr
     for (const narrow of ['ISMS-P-2.6.7', 'ISMS-P-2.9.4', 'ISMS-P-2.10.1']) assert.ok(!items(code).includes(narrow), `${code} -/-> ${narrow}`);
   }
   assert.ok(items('CUSTOM:risk.audit.evidscope-task:v1').includes('ISMS-P-2.9.4'), 'stopping collection counts as monitoring tampering');
+});
+
+test('version 6 is the shipped current mapping and only adds the tooling prefix to the items every risk rule counts for', () => {
+  assert.equal(MAPPING_VERSION, 6);
+  const general = ['ISMS-P-2.11.3', 'KR-32-MONITOR', 'KR-34-RISK', 'EU-AIA-12-2-A', 'EU-AIA-14-4-A'];
+  const added = e => e.codePrefix === 'CUSTOM:risk.tooling.', grown = [];
+  for (const id of FRAMEWORKS) {
+    const v5 = JSON.parse(shippedMapping(id, 5)), v6 = JSON.parse(shippedMapping(id, 6));
+    assert.deepEqual(JSON.parse(JSON.stringify(frameworkMapping(id))), v6, `${id}: the builder writes version 6`);
+    assert.deepEqual({...v6, version: 5, items: null}, {...v5, items: null}, `${id}: nothing outside the items changes but the version`);
+    assert.deepEqual(v6.items.map(i => i.id), v5.items.map(i => i.id), id);
+    for (const [n, item] of v6.items.entries()) {
+      assert.deepEqual(item.evidence.filter(e => !added(e)), v5.items[n].evidence, `${id} ${item.id} keeps its version 5 evidence`);
+      assert.deepEqual({...item, evidence: null}, {...v5.items[n], evidence: null}, `${id} ${item.id}: only the evidence list grows`);
+      if (item.evidence.length !== v5.items[n].evidence.length) grown.push(item.id);
+    }
+  }
+  const code = 'CUSTOM:risk.tooling.pentest-framework:v1';
+  assert.deepEqual([...new Set(itemsFor(code))].sort(), [...general].sort(), 'the general monitoring items and no narrower one');
+  assert.equal(grown.length, general.length, 'one evidence entry on each of those items');
 });
 
 test('each sequence finding counts for the items of its pattern', () => {

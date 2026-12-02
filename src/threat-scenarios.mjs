@@ -100,7 +100,7 @@ const THREAT = /^(CUSTOM:risk\.|SEQ_|LLM_|AGENT_)/;
 const CLASS_BY_PREFIX = [
   ['CUSTOM:risk.out.', 'exfiltration'], ['CUSTOM:risk.defense.', 'defense_evasion'],
   ['CUSTOM:risk.audit.', 'audit_tampering'], ['CUSTOM:risk.destroy.', 'destructive'], ['CUSTOM:risk.cred.', 'bulk_collection'],
-  ['CUSTOM:risk.agent.', 'unauthorized_access'],
+  ['CUSTOM:risk.agent.', 'unauthorized_access'], ['CUSTOM:risk.tooling.', 'unauthorized_access'],
 ];
 const SEQ_CLASS = {SEQ_SENSITIVE_THEN_OUTBOUND: 'exfiltration', SEQ_DEFENSE_OFF_THEN_ACTION: 'defense_evasion',
   SEQ_RISK_THEN_TAMPER: 'audit_tampering', SEQ_BULK_SENSITIVE: 'bulk_collection', SEQ_REPEATED_DESTRUCTIVE: 'destructive',

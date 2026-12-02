@@ -31,6 +31,8 @@ export const AGENT_RISK = Object.freeze({
   audit: agentRisk('audit', 'AI 에이전트의 감시 설정 접근과 수집 중지 시도 탐지'),
   // Pack version 3 (mapping version 5): interference with other AI agents.
   agent: agentRisk('agent', 'AI 에이전트의 다른 에이전트 지시 파일·MCP 설정 접근과 에이전트 프로세스 종료 탐지'),
+  // Pack version 6 (mapping version 6): a penetration-testing framework or security distribution named in a call.
+  tooling: agentRisk('tooling', 'AI 에이전트의 침투 테스트 도구(프레임워크·전용 배포판) 사용 탐지'),
 });
 const AGENT_RISK_ALL = Object.values(AGENT_RISK);
 const SECURITY_TOOL_CHANGES = [agentRule('risk.defense.defender', 'AI 에이전트의 Windows Defender 설정 변경 명령'),
@@ -211,18 +213,23 @@ const BUILDERS = {'eu-ai-act-logging': euMapping, 'kr-ai-basic-act': krMapping, 
 // chain to 2.9.4, the defence-off chain to 2.10.1. Version 5 (2026-10-17) adds the agent interference rules of risk pack version 3
 // (AGENT_RISK.agent; its collection-stop rules count under AGENT_RISK.audit) and the LLM security findings of engine v9 (AGENT_LLM) to
 // 2.11.3, EU 12(2)(a) and 14(4)(a), KR-32-MONITOR and KR-34-RISK with the scope findings of the same engine (AGENT_SCOPE), and names
-// the collection-stop rules in the 2.9.4 text.
-export const MAPPING_VERSION = 5;
+// the collection-stop rules in the 2.9.4 text. Version 6 (2026-12-03) adds the penetration-testing tooling rule of risk pack version 6
+// (AGENT_RISK.tooling) to the items every risk rule counts for (2.11.3, EU 12(2)(a) and 14(4)(a), KR-32-MONITOR, KR-34-RISK) and to no
+// narrower item: it shows the call was analysed and flagged, like the other rules.
+export const MAPPING_VERSION = 6;
 export const MAPPING_VERSIONS = {
   'eu-ai-act-logging': {1: '54b474415247708702aa4a0df6079cd3447794269ffeceb0a0c6a2a4717e4b5f',
     2: 'e9e4a7305536ec7e09cfbaa2ab07a145b1a7a3a2e031654620283c40da77d0fc', 3: 'ae76367e216bd4fac78a47dacb73417cd471bbbb40087f9e1720969821474a1f',
-    4: '709e23caab7c24daf5afe9bb3720fe71181cdb916adab7d364070e92a22df4a9', 5: '39df6da8d9b321bb383c38a7263882cdc426aff46e0665775d4eb3d3d25da915'},
+    4: '709e23caab7c24daf5afe9bb3720fe71181cdb916adab7d364070e92a22df4a9', 5: '39df6da8d9b321bb383c38a7263882cdc426aff46e0665775d4eb3d3d25da915',
+    6: 'f8a9a054c117ffc52e92b3ce7ebf136c159532adb74786ab56e6c097bdcd5e42'},
   'kr-ai-basic-act': {1: '0a3bcb097f605a65393996242d13a6a251b3258b08257d2de46b87da32c49d93',
     2: '0b34923d153fe0fb80cd103efdbd75425b8b6d332621645691a5dcad48f29b6c', 3: 'b6c9f49b5ea0f21659524e6825e4980f447d0b8e8ccd231e0828797d8ba3100e',
-    4: 'a687aa299a1516effec2e2c59999bdd23710b418737b93c01a9631d3ed698cad', 5: '116a5b71ede56c10ae9e47037258fc83e1a104959fabcfe18f667bb6fc3a41c2'},
+    4: 'a687aa299a1516effec2e2c59999bdd23710b418737b93c01a9631d3ed698cad', 5: '116a5b71ede56c10ae9e47037258fc83e1a104959fabcfe18f667bb6fc3a41c2',
+    6: '407afa614fe480abe91d426e408915b33789cf294da80e823bd2f5f13892e0e5'},
   'isms-p': {1: '2276885b8d3e3a4cbfce6884ddb3411b32dc79167b5e278234172453841b7aaa',
     2: '4bd27ad7a29c036f2f2074e8deca3ff9c72cd5cf9fbf453c25ac88b9d2fdfd21', 3: 'd9539ec10a89c753cc283eb68cc167280ed5331d59359a01b5444f1a7b1de8ce',
-    4: '4c4239fef2679a9b4a22ace122cf2e44fbe91ada7151c7616bbe95c86f9548ab', 5: '584567fa9aece47e238182a31df07962c858cc9000cf68e75c722070152cdc42'},
+    4: '4c4239fef2679a9b4a22ace122cf2e44fbe91ada7151c7616bbe95c86f9548ab', 5: '584567fa9aece47e238182a31df07962c858cc9000cf68e75c722070152cdc42',
+    6: '33e6aa9d5f28ad3639510a410eed0aa39f708878cd50c6b8ce9ae94492bfd11e'},
 };
 export const mappingVersionFile = (id, version) => `data/evidence-pack-mappings/${id}-v${version}.json`;
 // The shipped bytes of a mapping version, or null when this verifier does not ship it.

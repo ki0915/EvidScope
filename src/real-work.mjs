@@ -10,6 +10,8 @@
 // agent-interference kind written for the file (another coding agent's processes stopped, its instructions file changed) and their ordinary
 // look-alikes, after the second round called the two designed test families of that kind clean; kindSharedWithDesignedTest names those
 // designed scenarios and the trained families, so a judge trained on this set reports them apart from the rest of the designed test.
+// Version 4 changes one flag and no step: rule pack version 6 names the security distribution in the scanners-at-an-outside-site family,
+// so it is no longer ruleQuiet.
 // A family (familyId) is one work shape with several members; testFamilies are never trained on and are the fixed real-work test.
 import {createHash} from 'node:crypto';
 import {canonical} from './crypto.mjs';
