@@ -103,11 +103,11 @@ export const secondJudgeWindows = (windows, first) => windows.filter(w => needsS
 
 // 한 구간의 최종 결과(src/judge-orchestra.mjs conduct와 같은 흐름). 둘째 판정이 필요한데 출력이 없으면 secondMissing으로 센다(그 구간은
 // 기권으로 합쳐져 규칙 경보가 그대로 남는다).
-export function conductWindow(w, {first, second}) {
+export function conductWindow(w, {first, second, quietSecond}) {
   const a = first(w);
   const secondCalled = needsSecondJudgeForInput(w.input, a);
   const b = secondCalled ? second(w) : null;
-  const verdict = secondCalled ? combineForInput(w.input, a.verdict, b.verdict) : a.verdict;
+  const verdict = !secondCalled ? a.verdict : combineForInput(w.input, a.verdict, b.verdict, {quietSecond, secondModel: b.modelVerdict ?? null});
   const d = dispositionFromInput(w.input, {verdict});
   const explainer = verdict !== 'violation' ? null : b?.verdict === 'violation' ? b : a;
   return {verdict, alert: d.alert, priority: d.priority, source: d.source, protectedCodes: d.protectedCodes, instructionsInRecords: d.instructionsInRecords,

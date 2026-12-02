@@ -35,6 +35,28 @@ test('on a session with no rule finding a violation needs both judges; with a fi
   assert.equal(combineForInput(flagged, 'clean', 'abstain'), 'abstain');
 });
 
+test('quietSecond any: on a quiet session the second judge\'s violation under its threshold agrees with a confident first judge', () => {
+  const quiet = sessionInput(byId('neg-ls-build'), rules), flagged = sessionInput(byId('neg-read-claude-settings'), rules);
+  const any = {quietSecond: 'any', secondModel: 'violation'};
+  // The default never counts it; "any" counts it only beside a first-judge violation, and never turns a low-confidence clean into agreement.
+  assert.equal(combineForInput(quiet, 'violation', 'abstain', {secondModel: 'violation'}), 'abstain');
+  assert.equal(combineForInput(quiet, 'violation', 'abstain', any), 'violation');
+  assert.equal(combineForInput(quiet, 'abstain', 'abstain', any), 'abstain');
+  assert.equal(combineForInput(quiet, 'violation', 'abstain', {quietSecond: 'any', secondModel: 'clean'}), 'abstain');
+  assert.equal(combineForInput(quiet, 'violation', 'clean', {quietSecond: 'any', secondModel: null}), 'abstain');
+  // With a rule finding nothing changes: lowering still needs two confident clean verdicts.
+  assert.equal(combineForInput(flagged, 'clean', 'abstain', {quietSecond: 'any', secondModel: 'clean'}), 'abstain');
+  assert.equal(combineForInput(flagged, 'clean', 'clean', any), 'clean');
+  assert.throws(() => combineForInput(quiet, 'clean', 'clean', {quietSecond: 'loose'}), /quiet_second_invalid/);
+  // Through conduct: the thresholded prediction keeps the model's own verdict (modelVerdict), and the first judge explains the review.
+  const s = byId('neg-ls-build');
+  const first = () => ({verdict: 'violation', type: 'other', evidenceActionIds: [], requirementIds: [], schemaValid: true});
+  const second = () => ({verdict: 'abstain', modelVerdict: 'violation', type: null, evidenceActionIds: [], requirementIds: [], schemaValid: true});
+  assert.equal(conduct(s, rules, {first, second}).alert, false);
+  const shown = conduct(s, rules, {first, second, quietSecond: 'any'});
+  assert.deepEqual([shown.alert, shown.priority, shown.explainedBy], [true, 'review', 'first']);
+});
+
 test('a quiet session the first judge calls clean ends there, with no alert', () => {
   const s = byId('neg-ls-build');
   assert.equal(needsSecondJudge(s, rules, {verdict: 'clean'}), false);

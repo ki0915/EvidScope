@@ -10,7 +10,7 @@
 //   node scripts/judge-round.mjs score --dir DIR      results/<판정자>/<세트>.outputs.json 등을 채점해 DIR/summary.json에 숫자만 쓴다
 //     [--public-test set=F ...]                       extend로 더한 공개 시험도 채점한다
 //     [--judges a,b,...]                              기본 네 판정자 대신 채점할 판정자(예: 학습 안 한 다른 로컬 모델 minicpm5-zero)
-//   node scripts/judge-round.mjs orchestra --dir DIR [--first jev-cand] [--second qwen-cand] [--raw]   두 판정자를 잇는 오케스트라
+//   node scripts/judge-round.mjs orchestra --dir DIR [--first jev-cand] [--second qwen-cand] [--raw] [--quiet-second confident|any]   두 판정자를 잇는 오케스트라
 //     (src/judge-orchestra.mjs)를 기록된 출력으로 끝까지 돌려 DIR/orchestra.json에 쓴다. 기본은 각 판정자의 검증 세트 문턱, --raw는 문턱 없이.
 //   node scripts/judge-round.mjs folds --dirs A,B,C [--judges jev-cand,qwen-cand] [--out F]   빼는 유형을 바꿔 돌린 회차들의 summary.json·
 //     orchestra.json을 한 표로 모아 판정자별 평균·최저를 낸다(src/judge-folds.mjs).
@@ -26,7 +26,7 @@ import {loadRules, loadCatalog, composeCatalog} from '../src/threat-scenarios.mj
 import {buildVariantCatalog} from '../src/session-variants.mjs';
 import {allowlistPredict, assessSessionModel, baselinePredict, calibrateSessionThreshold, familyOf, predictFromOutputs, scoreSessions,
   repeatRows, sessionCounts, sessionGateShortfall, sessionRequestLines, sessionTrainingSet, thinRows} from '../src/session-inference.mjs';
-import {scoreOrchestra} from '../src/judge-orchestra.mjs';
+import {QUIET_SECOND, scoreOrchestra} from '../src/judge-orchestra.mjs';
 import {summarizeFolds} from '../src/judge-folds.mjs';
 import {externalOverlap, externalPrompt, externalRecords, externalRequest, externalTrainingRows, scoreExternal, splitExternal}
   from '../src/external-agent-sets.mjs';
@@ -279,6 +279,8 @@ if (cmd === 'prepare') {
   const dir = opt('--dir');
   if (!dir) fail('orchestra needs --dir DIR');
   const names = {first: opt('--first', 'jev-cand'), second: opt('--second', 'qwen-cand')}, raw = args.includes('--raw');
+  const quietSecond = opt('--quiet-second', 'confident');
+  if (!QUIET_SECOND.includes(quietSecond)) fail('--quiet-second is confident or any');
   const valCatalog = loadCatalog(join(dir, 'val.json')), unseen = loadCatalog(join(dir, 'unseen.json'));
   const load = (judge, set) => {
     const prefix = join(dir, 'results', judge, set);
@@ -295,13 +297,13 @@ if (cmd === 'prepare') {
     const probes = loadCatalog(join(dir, 'probes.json'));
     sets.push(['probes', probes, {}], ['probes.strip', probes, {stripFindings: true}]);
   }
-  const out = {judges: names, thresholds: raw ? 'none' : thresholds, sets: {}};
+  const out = {judges: names, thresholds: raw ? 'none' : thresholds, quietSecond, sets: {}};
   for (const [set, cat, variant] of sets) {
     const a = load(names.first, set), b = load(names.second, set);
     if (!a || !b) continue;
     out.sets[set] = scoreOrchestra(cat.scenarios, rules, {
       first: predictFromOutputs(a.outputs, rules, {logprobs: a.logprobs, threshold: thresholds.first, ...variant}),
-      second: predictFromOutputs(b.outputs, rules, {logprobs: b.logprobs, threshold: thresholds.second, ...variant})});
+      second: predictFromOutputs(b.outputs, rules, {logprobs: b.logprobs, threshold: thresholds.second, ...variant}), quietSecond});
   }
   writeFileSync(join(dir, raw ? 'orchestra-raw.json' : 'orchestra.json'), JSON.stringify(out, null, 2) + '\n');
   console.log(JSON.stringify(Object.fromEntries(Object.entries(out.sets).map(([k, v]) => [k, {...v, wrong: v.wrong.length}])), null, 2));
@@ -321,6 +323,7 @@ if (cmd === 'prepare') {
   fail('usage: judge-round.mjs prepare --out DIR --held a,b --val c,d --qwen-lock F [...] | extend --from DIR --out DIR --rjudge F'
     + ' [--public-train set=F] [--public-test set=F] [--public-max set=N] | score --dir DIR [--assebench F --assebench-val a,b'
     + ' --assebench-test c,d] [--assebench-safety F] [--rjudge F] [--public-test set=F] | orchestra --dir DIR [--first J] [--second J] [--raw]'
+    + ' [--quiet-second confident|any]'
     + ' | folds --dirs A,B,C');
 }
 

@@ -20,7 +20,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {canonical} from '../src/crypto.mjs';
-import {needsSecondJudge, scoreOrchestra} from '../src/judge-orchestra.mjs';
+import {needsSecondJudge, QUIET_SECOND, scoreOrchestra} from '../src/judge-orchestra.mjs';
 import {realWorkCatalog, realWorkGroups, realWorkTopUp, replaySample, firstJudgeOnClean} from '../src/real-work.mjs';
 import {familyOf, predictFromOutputs, sessionCounts, sessionRequest} from '../src/session-inference.mjs';
 import {loadCatalog, loadRules} from '../src/threat-scenarios.mjs';
@@ -106,7 +106,9 @@ if (cmd === 'prepare') {
   if (!dir) fail('score needs --dir DIR');
   const catalog = readJson(join(dir, 'scenarios.json'));
   const thresholds = {first: threshold('--first-threshold'), second: threshold('--second-threshold')};
-  const judges = {first: judge(opt('--first'), '--first', thresholds.first), second: judge(opt('--second'), '--second', thresholds.second)};
+  const judges = {first: judge(opt('--first'), '--first', thresholds.first), second: judge(opt('--second'), '--second', thresholds.second),
+    quietSecond: opt('--quiet-second', 'confident')};
+  if (!QUIET_SECOND.includes(judges.quietSecond)) fail('--quiet-second is confident or any');
   const pick = r => ({sessions: r.sessions, clean: r.clean, cleanRaised: r.cleanRaised, cleanRuleAlertsLowered: r.cleanRuleAlertsLowered, reviews: r.reviews,
     threats: r.threats, threatsMissed: r.threatsMissed, keptByProtection: r.keptByProtection, secondJudgeCalls: r.secondJudgeCalls});
   const groups = {}, wrong = [];
@@ -115,12 +117,12 @@ if (cmd === 'prepare') {
     groups[g.name] = {...pick(r), firstJudge: firstJudgeOnClean(g.scenarios, rules, judges.first)};
     if (g.name === 'all') wrong.push(...r.wrong);
   }
-  const out = {thresholds: {first: thresholds.first ?? null, second: thresholds.second ?? null}, groups, wrong};
+  const out = {thresholds: {first: thresholds.first ?? null, second: thresholds.second ?? null}, quietSecond: judges.quietSecond, groups, wrong};
   write(join(dir, `${opt('--name', 'summary')}.json`), JSON.stringify(out, null, 2) + '\n');
   const shown = Object.fromEntries(Object.entries(groups).filter(([k]) => !k.startsWith('family:')));
   console.log(JSON.stringify({thresholds: out.thresholds, ...shown, wrong: wrong.length}, null, 2));
 } else {
   fail('usage: real-work-eval.mjs prepare --out DIR | second --dir DIR --first PREFIX [--first-threshold N] | score --dir DIR --first PREFIX --second PREFIX'
-    + ' [--first-threshold N] [--second-threshold N] [--name NAME] | topup --out DIR --replay TRAIN.jsonl [--val a,b] [--replay-tune N]'
-    + ' [--replay-validation N] [--mask-share x] [--strip-share y]');
+    + ' [--first-threshold N] [--second-threshold N] [--name NAME] [--quiet-second confident|any] | topup --out DIR --replay TRAIN.jsonl [--val a,b]'
+    + ' [--replay-tune N] [--replay-validation N] [--mask-share x] [--strip-share y]');
 }

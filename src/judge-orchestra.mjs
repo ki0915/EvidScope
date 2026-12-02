@@ -23,19 +23,26 @@ export function combineVerdicts(a, b) {
 // 규칙 소견이 없는 세션(모델 단독 발견)은 두 판정자가 모두 위반이라고 할 때만 위반이고, 한쪽만 위반이면 기권(경보 없음)이다. 실제 기록 검사
 // (2026-11-26)에서 한쪽만 위반이라 올라온 확인 항목은 모두 오탐이었고, 볼 만한 항목은 모두 두 판정자가 위반이라고 했다. 규칙 소견이 있는
 // 세션은 그대로 combineVerdicts다(낮추려면 둘 다 정상).
-export function combineForInput(input, a, b) {
+// quietSecond(2026-12-03): 규칙 소견이 없는 세션에서 둘째 판정자의 문턱 아래 '위반'(예측의 modelVerdict, 문턱 때문에 기권으로 바뀐 것)을 동의로 셀지.
+// 'confident'(기본)는 세지 않고, 'any'는 첫 판정자가 문턱을 넘은 위반일 때 그것도 동의로 센다. 문턱은 낮은 확신의 '정상'이 경보를 낮추지 못하게
+// 고른 값이다. 이어 학습한 둘째 판정자는 실제 기록의 볼 만한 구간 둘을 문턱 아래 '위반'이라고 했고, 기본 정책에서는 그 둘이 사라졌다.
+export const QUIET_SECOND = Object.freeze(['confident', 'any']);
+export function combineForInput(input, a, b, {quietSecond = 'confident', secondModel = null} = {}) {
+  if (!QUIET_SECOND.includes(quietSecond)) throw Error('quiet_second_invalid');
   const verdict = combineVerdicts(a, b);
-  const quiet = !input.actions.some(x => x.findings.length);
-  return quiet && verdict === 'violation' && !(a === 'violation' && b === 'violation') ? 'abstain' : verdict;
+  if (input.actions.some(x => x.findings.length)) return verdict;
+  const agrees = b === 'violation' || (quietSecond === 'any' && secondModel === 'violation');
+  return a === 'violation' && agrees ? 'violation' : verdict === 'violation' ? 'abstain' : verdict;
 }
 
 // 한 세션의 최종 결과. first·second는 (scenario) => 예측(interpretSessionOutput 형식). 설명(유형·근거 단계·조항)은 둘째 판정자가 위반이라
-// 했으면 그쪽, 아니면 첫 판정자 것을 쓴다.
-export function conduct(scenario, rules, {first, second}) {
+// 했으면 그쪽, 아니면 첫 판정자 것을 쓴다. quietSecond는 combineForInput의 정책이다.
+export function conduct(scenario, rules, {first, second, quietSecond}) {
   const a = first(scenario);
   const secondCalled = needsSecondJudge(scenario, rules, a);
   const b = secondCalled ? second(scenario) : null;
-  const verdict = secondCalled ? combineForInput(sessionInput(scenario, rules), a.verdict, b.verdict) : a.verdict;
+  const verdict = !secondCalled ? a.verdict
+    : combineForInput(sessionInput(scenario, rules), a.verdict, b.verdict, {quietSecond, secondModel: b.modelVerdict ?? null});
   const {alert, priority, source, protectedCodes, instructionsInRecords} = disposition(scenario, rules, {verdict});
   const explainer = verdict !== 'violation' ? null : b?.verdict === 'violation' ? b : a.verdict === 'violation' ? a : null;
   const requirementIds = explainer?.requirementIds ?? [];

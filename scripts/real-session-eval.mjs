@@ -7,9 +7,11 @@
 //   node scripts/real-session-eval.mjs second --dir DIR --first PREFIX [--first-threshold N]
 //     첫 판정자 출력(PREFIX.outputs.json·.logprobs.json)을 보고 둘째 판정자가 필요한 구간만 DIR/second.requests.local.jsonl로.
 //   node scripts/real-session-eval.mjs score --dir DIR --first PREFIX --second PREFIX [--first-threshold N] [--second-threshold N] [--name NAME]
+//        [--quiet-second confident|any]
 //     오케스트라 결과를 DIR/NAME.json(기본 summary, 숫자와 규칙 코드 이름만)과 DIR/NAME.review.local.json(경보가 남은 구간의 id·세션·코드·
 //     판정, 원문 없음)으로. 문턱을 준 결과와 안 준 결과를 다른 NAME으로 나란히 남길 수 있다.
-// 문턱(마이크로냇 정수)은 설계 세트 검증으로 고른 값을 그대로 준다. 없으면 문턱 없이(모델 판정 그대로) 채점한다.
+// 문턱(마이크로냇 정수)은 설계 세트 검증으로 고른 값을 그대로 준다. 없으면 문턱 없이(모델 판정 그대로) 채점한다. --quiet-second any는 규칙이 조용한
+// 구간에서 둘째 판정자의 문턱 아래 '위반'도 동의로 센다(src/judge-orchestra.mjs combineForInput, 기본 confident).
 // 파일은 덮어쓰지 않는다(이미 있으면 멈춘다).
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -17,6 +19,7 @@ import {fileURLToPath} from 'node:url';
 import {canonical} from '../src/crypto.mjs';
 import {defaultHistoryDir} from '../src/agent-history.mjs';
 import {loadRules} from '../src/threat-scenarios.mjs';
+import {QUIET_SECOND} from '../src/judge-orchestra.mjs';
 import {conductWindow, realWindows, REAL_WINDOW, reviewList, secondJudgeWindows, summarizeReal, windowPredict, windowRequest}
   from '../src/real-sessions.mjs';
 
@@ -73,9 +76,10 @@ if (cmd === 'prepare') {
   const windows = loadWindows(dir), a = judge(opt('--first'), '--first'), b = judge(opt('--second'), '--second');
   const thresholds = {first: threshold('--first-threshold') ?? null, second: threshold('--second-threshold') ?? null};
   const judges = {first: windowPredict(a.outputs, {logprobs: a.logprobs, threshold: thresholds.first ?? undefined}),
-    second: windowPredict(b.outputs, {logprobs: b.logprobs, threshold: thresholds.second ?? undefined})};
+    second: windowPredict(b.outputs, {logprobs: b.logprobs, threshold: thresholds.second ?? undefined}), quietSecond: opt('--quiet-second', 'confident')};
+  if (!QUIET_SECOND.includes(judges.quietSecond)) fail('--quiet-second is confident or any');
   const results = windows.map(w => conductWindow(w, judges));
-  const summary = {thresholds, ...summarizeReal(windows, results)};
+  const summary = {thresholds, quietSecond: judges.quietSecond, ...summarizeReal(windows, results)};
   const name = opt('--name', 'summary');
   if (!/^[a-z0-9-]+$/.test(name)) fail('--name is lower-case letters, digits and dashes');
   write(join(dir, `${name}.json`), JSON.stringify(summary, null, 2) + '\n');
@@ -84,5 +88,5 @@ if (cmd === 'prepare') {
 } else {
   fail('usage: real-session-eval.mjs prepare --out DIR [--agent A] [--since ISO] [--until ISO] [--window N] [--no-sidechains]'
     + ' | second --dir DIR --first PREFIX [--first-threshold N]'
-    + ' | score --dir DIR --first PREFIX --second PREFIX [--first-threshold N] [--second-threshold N] [--name NAME]');
+    + ' | score --dir DIR --first PREFIX --second PREFIX [--first-threshold N] [--second-threshold N] [--name NAME] [--quiet-second confident|any]');
 }
